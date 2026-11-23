@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tìm Kiếm & Khám Phá Phim - CineStream</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='%23ff2a5f'/><stop offset='100%' stop-color='%23e50914'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='%230e1017'/><polygon points='38,28 75,50 38,72' fill='url(%23g)'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=2.2">
+  <script>
+    try {
+      if (localStorage.getItem('cinestream_current_user') || sessionStorage.getItem('cinestream_current_user')) {
+        document.documentElement.classList.add('user-logged-in');
+      }
+    } catch (e) {}
+  </script>
+  <style>
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+    .filter-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .filter-item label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .filter-select {
+      background: #161822;
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .filter-select:focus {
+      border-color: var(--red-primary);
+    }
+  </style>
+<body>
+  <!-- 3D Cinema Embers & Floating Dust Canvas -->
+  <canvas id="cinemaEmbersCanvas" class="cinema-particles-canvas"></canvas>
+
+  <!-- NAVBAR -->
+  <header class="navbar scrolled">
+    <div class="container nav-container">
+      <div style="display: flex; align-items: center; gap: 32px;">
+        <a href="index.html" class="brand-logo">
+          <div class="logo-badge">🎬</div>
+          <span class="brand-name">CINE<span>STREAM</span></span>
+        </a>
+        <nav class="nav-menu">
+          <a href="index.html" class="nav-link">Trang chủ</a>
+
+          <!-- Mega Dropdown: Thể Loại -->
+          <div class="nav-dropdown">
+            <a href="search.html" class="nav-link">
+              Thể Loại <span class="dropdown-chevron">▼</span>
+            </a>
+            <div class="mega-dropdown-menu cols-3">
+              <div>
+                <a href="search.html?genre=Hành+Động" class="mega-item-link"><span class="mega-dot"></span>Hành Động</a>
+                <a href="search.html?genre=Viễn+Tưởng" class="mega-item-link"><span class="mega-dot"></span>Viễn Tưởng</a>
+                <a href="search.html?genre=Cổ+Trang" class="mega-item-link"><span class="mega-dot"></span>Cổ Trang</a>
+                <a href="search.html?genre=Võ+Thuật" class="mega-item-link"><span class="mega-dot"></span>Võ Thuật</a>
+                <a href="search.html?genre=Tiên+Hiệp" class="mega-item-link"><span class="mega-dot"></span>Tiên Hiệp</a>
+                <a href="search.html?genre=Huyền+Huyễn" class="mega-item-link"><span class="mega-dot"></span>Huyền Huyễn</a>
+              </div>
+              <div>
+                <a href="search.html?genre=Tình+Cảm" class="mega-item-link"><span class="mega-dot"></span>Tình Cảm</a>
+                <a href="search.html?genre=Tâm+Lý" class="mega-item-link"><span class="mega-dot"></span>Tâm Lý</a>
+                <a href="search.html?genre=Kinh+Dị" class="mega-item-link"><span class="mega-dot"></span>Kinh Dị</a>
+                <a href="search.html?genre=Hài+Hước" class="mega-item-link"><span class="mega-dot"></span>Hài Hước</a>
+                <a href="search.html?genre=Phiêu+Lưu" class="mega-item-link"><span class="mega-dot"></span>Phiêu Lưu</a>
+                <a href="search.html?genre=Gay+Cấn" class="mega-item-link"><span class="mega-dot"></span>Gay Cấn</a>
+              </div>
+              <div>
+                <a href="search.html?genre=Chiếu+Rạp" class="mega-item-link"><span class="mega-dot"></span>Chiếu Rạp</a>
+                <a href="search.html?genre=Anime" class="mega-item-link"><span class="mega-dot"></span>Anime</a>
+                <a href="search.html?genre=Hoạt+Hình" class="mega-item-link"><span class="mega-dot"></span>Hoạt Hình</a>
+                <a href="search.html?genre=Bí+Ẩn" class="mega-item-link"><span class="mega-dot"></span>Bí Ẩn</a>
+                <a href="search.html?genre=Chiến+Tranh" class="mega-item-link"><span class="mega-dot"></span>Chiến Tranh</a>
+                <a href="search.html?genre=Gia+Đình" class="mega-item-link"><span class="mega-dot"></span>Gia Đình</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mega Dropdown: Quốc Gia -->
+          <div class="nav-dropdown">
+            <a href="search.html" class="nav-link">
+              Quốc Gia <span class="dropdown-chevron">▼</span>
+            </a>
+            <div class="mega-dropdown-menu">
+              <div>
+                <a href="search.html?country=Trung+Quốc" class="mega-item-link"><span class="mega-dot"></span>Trung Quốc</a>
+                <a href="search.html?country=Hàn+Quốc" class="mega-item-link"><span class="mega-dot"></span>Hàn Quốc</a>
+                <a href="search.html?country=Nhật+Bản" class="mega-item-link"><span class="mega-dot"></span>Nhật Bản</a>
+                <a href="search.html?country=Việt+Nam" class="mega-item-link"><span class="mega-dot"></span>Việt Nam</a>
+                <a href="search.html?country=Âu+Mỹ" class="mega-item-link"><span class="mega-dot"></span>Âu Mỹ</a>
+              </div>
+              <div>
+                <a href="search.html?country=Thái+Lan" class="mega-item-link"><span class="mega-dot"></span>Thái Lan</a>
+                <a href="search.html?country=Đài+Loan" class="mega-item-link"><span class="mega-dot"></span>Đài Loan</a>
+                <a href="search.html?country=Ấn+Độ" class="mega-item-link"><span class="mega-dot"></span>Ấn Độ</a>
+                <a href="search.html?country=Hồng+Kông" class="mega-item-link"><span class="mega-dot"></span>Hồng Kông</a>
+                <a href="search.html?country=Anh+Quốc" class="mega-item-link"><span class="mega-dot"></span>Anh Quốc</a>
+              </div>
+            </div>
+          </div>
+
+          <a href="search.html?type=series" class="nav-link">Phim Bộ</a>
+          <a href="search.html?type=movie" class="nav-link">Phim Lẻ</a>
+          <a href="my-list.html" class="nav-link">Tủ Phim</a>
+        </nav>
+      </div>
+
+      <div class="nav-actions">
+        <!-- User Navigation: Login Button or User Dropdown -->
+        <a href="login.html" id="navLoginBtn" class="nav-login-btn">
+          Đăng nhập
+        </a>
+
+        <div id="userNavContainer" style="display: none; position: relative;">
+          <button id="userAvatarBtn" class="user-avatar-btn" aria-label="Hồ sơ người dùng">
+            <img id="navUserAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80" alt="Avatar">
+            <span id="navUserDisplayName" style="font-size: 13px; font-weight: 700; color: #fff; max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">An Tran</span>
+            <span style="font-size: 11px; color: #9ca3af;">▼</span>
+          </button>
+
+          <div id="userDropdown" class="dropdown-menu">
+            <div style="padding: 10px; border-bottom: 1px solid var(--border-subtle); display: flex; flex-direction: column;">
+              <strong id="dropdownUserName" style="font-size: 13px; color: #fff;">An Tran</strong>
+              <span id="dropdownUserRole" style="font-size: 11px; color: var(--amber-gold); font-weight: 600;">VIP 4K Ultra HD</span>
+            </div>
+            <a href="my-list.html" class="dropdown-item">❤️ Danh sách yêu thích</a>
+            <a href="my-list.html#history" class="dropdown-item">🕒 Lịch sử xem phim</a>
+            <a href="admin.html" class="dropdown-item" id="dropdownAdminLink" style="display: none; color: var(--amber-gold);">🛡️ Bảng quản trị Admin</a>
+            <div style="border-top: 1px solid var(--border-subtle); margin-top: 4px; padding-top: 4px;">
+              <button type="button" onclick="window.CineAuth.switchAccount()" class="dropdown-item" style="width: 100%; border: none; background: transparent; color: #60a5fa; text-align: left; cursor: pointer;">
+                🔄 Chuyển tài khoản
+              </button>
+              <button type="button" onclick="window.CineAuth.logout()" class="dropdown-item" style="width: 100%; border: none; background: transparent; color: var(--red-hover); text-align: left; cursor: pointer;">
+                🚪 Đăng xuất
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SEARCH MAIN CONTAINER -->
+  <main class="container" style="padding-top: 100px; min-height: 85vh;">
+    <!-- Search Heading -->
+    <div style="margin-bottom: 24px;">
+      <h1 style="font-family: var(--font-heading); font-size: 32px; font-weight: 900; color: #fff;">
+        🔍 Tìm Kiếm & Khám Phá Kho Phim
+      </h1>
+      <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+        Tìm kiếm phim theo tên tiếng Việt, tên gốc, đạo diễn, diễn viên và thể loại.
+      </p>
+    </div>
+
+    <!-- Search Input Bar -->
+    <div style="margin-bottom: 24px;">
+      <div style="display: flex; align-items: center; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: var(--radius-md); padding: 12px 18px;">
+        <span style="font-size: 18px; margin-right: 12px; color: var(--text-muted);">🔎</span>
+        <input type="text" id="searchInput" placeholder="Nhập tên phim, diễn viên hoặc đạo diễn cần tìm..." style="background: transparent; color: #fff; font-size: 15px; width: 100%;">
+      </div>
+    </div>
+
+    <!-- Filter Bar Card -->
+    <div class="glass-card" style="padding: 20px; border-radius: var(--radius-md); margin-bottom: 28px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+        <span style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #fff;">Bộ Lọc Nâng Cao</span>
+        <button id="resetFiltersBtn" style="background: transparent; color: var(--red-hover); font-size: 12px; font-weight: 700; cursor: pointer;">
+          ✕ Đặt lại bộ lọc
+        </button>
+      </div>
+
+      <div class="filter-grid">
+        <div class="filter-item">
+          <label>Định dạng</label>
+          <select id="filterType" class="filter-select">
+            <option value="all">Tất cả định dạng</option>
+            <option value="movie">Phim lẻ điện ảnh</option>
+            <option value="series">Phim bộ dài tập</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label>Thể loại</label>
+          <select id="filterGenre" class="filter-select">
+            <option value="all">Tất cả thể loại</option>
+            <option value="Hành Động">Hành Động</option>
+            <option value="Hoạt Hình">Hoạt Hình</option>
+            <option value="Anime">Anime</option>
+            <option value="Viễn Tưởng">Viễn Tưởng</option>
+            <option value="Kinh Dị">Kinh Dị</option>
+            <option value="Tình Cảm">Tình Cảm</option>
+            <option value="Cổ Trang">Cổ Trang</option>
+            <option value="Tâm Lý">Tâm Lý</option>
+            <option value="Gia Đình">Gia Đình</option>
+            <option value="Hài Hước">Hài Hước</option>
+            <option value="Phiêu Lưu">Phiêu Lưu</option>
+            <option value="Tiên Hiệp">Tiên Hiệp</option>
+            <option value="Lịch Sử">Lịch Sử</option>
+            <option value="Hình Sự">Hình Sự</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label>Quốc gia</label>
+          <select id="filterCountry" class="filter-select">
+            <option value="all">Tất cả quốc gia</option>
+            <option value="Việt Nam">Việt Nam</option>
+            <option value="Hàn Quốc">Hàn Quốc</option>
+            <option value="Trung Quốc">Trung Quốc</option>
+            <option value="Nhật Bản">Nhật Bản</option>
+            <option value="Thái Lan">Thái Lan</option>
+            <option value="Hồng Kông">Hồng Kông</option>
+            <option value="Âu Mỹ">Âu Mỹ</option>
+            <option value="Canada">Canada</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label>Năm phát hành</label>
+          <select id="filterYear" class="filter-select">
+            <option value="all">Tất cả các năm</option>
+            <option value="2026">Năm 2026</option>
+            <option value="2025">Năm 2025</option>
+            <option value="2024">Năm 2024</option>
+            <option value="before_2023">Trước 2023</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label>Điểm đánh giá</label>
+          <select id="filterRating" class="filter-select">
+            <option value="0">Tất cả điểm số</option>
+            <option value="8.0">Từ 8.0 ⭐ trở lên</option>
+            <option value="8.8">Từ 8.8 ⭐ trở lên</option>
+            <option value="9.0">Từ 9.0 ⭐ trở lên (Siêu phẩm)</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label>Sắp xếp theo</label>
+          <select id="filterSort" class="filter-select">
+            <option value="trending">Thịnh hành nhất</option>
+            <option value="rating">Đánh giá cao nhất</option>
+            <option value="newest">Năm mới nhất</option>
+            <option value="views">Lượt xem nhiều nhất</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Count -->
+    <div style="font-size: 13px; font-weight: 600; color: #d1d5db; margin-bottom: 16px;">
+      Tìm thấy <span id="resultCount" style="color: var(--red-hover); font-weight: 800;">0</span> bộ phim phù hợp:
+    </div>
+
+    <!-- Grid of Results -->
+    <div id="searchResultsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 18px; margin-bottom: 60px;">
+      <!-- Populated via search.js -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="searchEmptyState" style="display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px 20px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); margin-bottom: 60px;">
+      <div style="font-size: 40px; margin-bottom: 12px;">🎬</div>
+      <h3 style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #fff;">Không Tìm Thấy Phim Phù Hợp</h3>
+      <p style="font-size: 13px; color: var(--text-muted); max-width: 400px; margin: 8px 0 20px;">
+        Không có bộ phim nào khớp với từ khóa hoặc bộ lọc của bạn. Hãy thử thay đổi tiêu chí tìm kiếm hoặc xem các phim đề xuất dưới đây.
+      </p>
+      <div style="width: 100%; text-align: left; margin-top: 30px;">
+        <h4 style="font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 12px;">🔥 Phim Đề Xuất Thịnh Hành</h4>
+        <div id="emptySuggestions" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- DYNAMIC MOVIE DETAIL MODAL -->
+  <div class="modal-overlay" id="movieModalOverlay">
+    <div class="modal-content">
+      <button class="modal-close-btn" id="modalCloseBtn">✕</button>
+      <div id="modalDynamicContent"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- SCRIPTS -->
+  <script src="js/particles.js?v=2.2"></script>
+  <script src="js/api.js?v=2.2"></script>
+  <script src="js/auth.js?v=2.2"></script>
+  <script src="js/modal.js?v=2.2"></script>
+  <script src="js/search.js?v=2.2"></script>
+</body>
+</html>

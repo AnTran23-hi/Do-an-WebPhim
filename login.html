@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng Nhập • CineStream - Nền Tảng Xem Phim Chuẩn Điện Ảnh</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='%23ff304f'/><stop offset='100%' stop-color='%23ff1738'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='%2308090d'/><polygon points='38,28 75,50 38,72' fill='url(%23g)'/></svg>">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css?v=2.2">
+  <link rel="stylesheet" href="css/auth.css?v=2.2">
+</head>
+<body class="auth-page-body">
+
+  <!-- Cinematic Poster Backdrop with Vignette -->
+  <div class="auth-bg-overlay"></div>
+
+  <!-- Ambient Floating Embers (Optimized GPU Canvas) -->
+  <canvas id="cinemaEmbersCanvas" class="cinema-particles-canvas"></canvas>
+
+  <!-- HEADER -->
+  <header class="auth-header">
+    <a href="index.html" class="brand-logo" title="Trở về trang chủ CineStream">
+      <div class="logo-badge">🎬</div>
+      <span class="brand-name">CINE<span>STREAM</span></span>
+    </a>
+
+    <a href="index.html" class="auth-header-link">
+      <span>← Về Trang Chủ</span>
+    </a>
+  </header>
+
+  <!-- MAIN AUTH CONTAINER -->
+  <main class="auth-main">
+    <div class="auth-card" id="authCard">
+
+      <!-- ================= LOGIN VIEW ================= -->
+      <div id="loginView">
+        <h1 class="auth-title">Đăng nhập</h1>
+        <p class="auth-subtitle">Chào mừng bạn trở lại! Thưởng thức hàng ngàn tựa phim chuẩn rạp.</p>
+
+        <!-- General Alert Banner -->
+        <div id="loginAlert" class="auth-alert" role="alert">
+          <span id="loginAlertIcon">⚠️</span>
+          <span id="loginAlertText"></span>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <!-- Email / Username Field -->
+          <div class="auth-group">
+            <label for="loginIdentifier" class="auth-label">Email hoặc Tên tài khoản</label>
+            <div class="auth-input-wrap">
+              <input 
+                type="text" 
+                id="loginIdentifier" 
+                name="identifier" 
+                class="auth-input" 
+                placeholder="vidu@cinestream.vn hoặc tên tài khoản" 
+                autocomplete="username"
+                required
+              >
+            </div>
+            <div id="loginIdentifierError" class="auth-field-error">
+              <span>⚠️</span>
+              <span class="error-msg">Vui lòng nhập email hoặc tên tài khoản.</span>
+            </div>
+          </div>
+
+          <!-- Password Field -->
+          <div class="auth-group">
+            <label for="loginPassword" class="auth-label">Mật khẩu</label>
+            <div class="auth-input-wrap">
+              <input 
+                type="password" 
+                id="loginPassword" 
+                name="password" 
+                class="auth-input has-toggle" 
+                placeholder="Nhập mật khẩu của bạn" 
+                autocomplete="current-password"
+                required
+              >
+              <button 
+                type="button" 
+                class="auth-toggle-pwd" 
+                id="btnToggleLoginPassword" 
+                aria-label="Hiện hoặc ẩn mật khẩu"
+                tabindex="-1"
+              >
+                <!-- Eye Icon -->
+                <svg id="eyeIconLogin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+            <div id="loginPasswordError" class="auth-field-error">
+              <span>⚠️</span>
+              <span class="error-msg">Vui lòng nhập mật khẩu.</span>
+            </div>
+          </div>
+
+          <!-- Remember Me & Forgot Password -->
+          <div class="auth-meta-row">
+            <label class="auth-checkbox-label">
+              <input type="checkbox" id="loginRememberMe" checked>
+              <span>Ghi nhớ đăng nhập</span>
+            </label>
+
+            <a href="javascript:void(0)" class="auth-forgot-link" id="linkForgotPassword">
+              Quên mật khẩu?
+            </a>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="auth-submit-btn" id="btnLoginSubmit">
+            <span class="btn-text">Đăng Nhập</span>
+            <span class="auth-spinner" style="display: none;"></span>
+          </button>
+        </form>
+
+        <!-- Switch to Register -->
+        <div class="auth-switch-footer">
+          <span>Chưa có tài khoản?</span>
+          <a href="javascript:void(0)" class="auth-switch-link" id="linkSwitchToRegister">
+            Đăng ký ngay
+          </a>
+        </div>
+
+        <!-- Quick Demo Account Pills (Easy testing & review) -->
+        <div class="auth-demo-box">
+          <div class="auth-demo-title">
+            <span>⚡ Tài khoản mẫu có sẵn</span>
+            <span style="font-size: 11px; text-transform: none; color: #a5a7b0;">Nhấp để điền nhanh</span>
+          </div>
+          <div class="auth-demo-pills">
+            <button type="button" class="auth-demo-pill" id="demoUserPill">
+              <strong>👤 An Tran</strong>
+              <span>VIP • antran@cinestream.vn</span>
+            </button>
+            <button type="button" class="auth-demo-pill" id="demoAdminPill">
+              <strong>🛡️ Quản Trị Viên</strong>
+              <span>Admin • admin@cinestream.vn</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= REGISTER VIEW ================= -->
+      <div id="registerView" style="display: none;">
+        <h1 class="auth-title">Đăng ký tài khoản</h1>
+        <p class="auth-subtitle">Tạo tài khoản CineStream để lưu danh sách phim yêu thích và xem phim 4K.</p>
+
+        <!-- Register Alert -->
+        <div id="registerAlert" class="auth-alert" role="alert">
+          <span id="registerAlertIcon">⚠️</span>
+          <span id="registerAlertText"></span>
+        </div>
+
+        <form id="registerForm" novalidate>
+          <!-- Full Name -->
+          <div class="auth-group">
+            <label for="registerName" class="auth-label">Họ và Tên</label>
+            <div class="auth-input-wrap">
+              <input 
+                type="text" 
+                id="registerName" 
+                class="auth-input" 
+                placeholder="Ví dụ: Hoàng Tuấn Anh" 
+                autocomplete="name"
+                required
+              >
+            </div>
+            <div id="registerNameError" class="auth-field-error">
+              <span>⚠️</span>
+              <span class="error-msg">Vui lòng nhập họ và tên của bạn.</span>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="auth-group">
+            <label for="registerEmail" class="auth-label">Địa chỉ Email</label>
+            <div class="auth-input-wrap">
+              <input 
+                type="email" 
+                id="registerEmail" 
+                class="auth-input" 
+                placeholder="name@example.com" 
+                autocomplete="email"
+                required
+              >
+            </div>
+            <div id="registerEmailError" class="auth-field-error">
+              <span>⚠️</span>
+              <span class="error-msg">Vui lòng nhập email hợp lệ.</span>
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="auth-group">
+            <label for="registerPassword" class="auth-label">Mật khẩu (Tối thiểu 6 ký tự)</label>
+            <div class="auth-input-wrap">
+              <input 
+                type="password" 
+                id="registerPassword" 
+                class="auth-input has-toggle" 
+                placeholder="Tạo mật khẩu an toàn" 
+                autocomplete="new-password"
+                required
+              >
+              <button 
+                type="button" 
+                class="auth-toggle-pwd" 
+                id="btnToggleRegisterPassword" 
+                aria-label="Hiện hoặc ẩn mật khẩu"
+                tabindex="-1"
+              >
+                <svg id="eyeIconRegister" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+            <div id="registerPasswordError" class="auth-field-error">
+              <span>⚠️</span>
+              <span class="error-msg">Mật khẩu phải có ít nhất 6 ký tự.</span>
+            </div>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="auth-group">
+            <label for="registerConfirmPassword" class="auth-label">Xác nhận mật khẩu</label>
+            <div class="auth-input-wrap">
+              <input 
+                type="password" 
+                id="registerConfirmPassword" 
+                class="auth-input" 
+                placeholder="Nhập lại mật khẩu" 
+                autocomplete="new-password"
+                required
+              >
+            </div>
+            <div id="registerConfirmPasswordError" class="auth-field-error">
+              <span>⚠️</span>
+              <span class="error-msg">Mật khẩu xác nhận không khớp.</span>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="auth-submit-btn" id="btnRegisterSubmit">
+            <span class="btn-text">Đăng Ký Tài Khoản</span>
+            <span class="auth-spinner" style="display: none;"></span>
+          </button>
+        </form>
+
+        <!-- Switch to Login -->
+        <div class="auth-switch-footer">
+          <span>Đã có tài khoản?</span>
+          <a href="javascript:void(0)" class="auth-switch-link" id="linkSwitchToLogin">
+            Đăng nhập ngay
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ================= FORGOT PASSWORD MODAL ================= -->
+  <div class="auth-modal-overlay" id="forgotModalOverlay">
+    <div class="auth-modal-card">
+      <button class="auth-modal-close" id="btnForgotClose" aria-label="Đóng cửa sổ">✕</button>
+
+      <!-- Step 1: Enter email -->
+      <div id="forgotStep1">
+        <h2 style="font-family: var(--font-heading); font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 8px;">
+          Khôi phục mật khẩu
+        </h2>
+        <p style="font-size: 13px; color: #9ca3af; line-height: 1.5; margin-bottom: 20px;">
+          Nhập địa chỉ email đã đăng ký của bạn. Hệ thống sẽ cấp mã xác thực OTP 6 số để bạn thiết lập mật khẩu mới.
+        </p>
+
+        <div id="forgotAlert1" class="auth-alert" role="alert">
+          <span>⚠️</span>
+          <span id="forgotAlertText1"></span>
+        </div>
+
+        <form id="forgotFormStep1" novalidate>
+          <div class="auth-group">
+            <label for="forgotEmail" class="auth-label">Email tài khoản</label>
+            <input 
+              type="email" 
+              id="forgotEmail" 
+              class="auth-input" 
+              placeholder="vidu@cinestream.vn" 
+              required
+            >
+            <div id="forgotEmailError" class="auth-field-error">
+              <span>⚠️</span>
+              <span class="error-msg">Vui lòng nhập địa chỉ email hợp lệ.</span>
+            </div>
+          </div>
+
+          <button type="submit" class="auth-submit-btn" id="btnSendResetCode" style="margin-top: 10px;">
+            <span class="btn-text">Gửi Mã Xác Thực</span>
+            <span class="auth-spinner" style="display: none;"></span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Step 2: Enter OTP & New Password -->
+      <div id="forgotStep2" style="display: none;">
+        <h2 style="font-family: var(--font-heading); font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 8px;">
+          Đặt lại mật khẩu
+        </h2>
+        <p style="font-size: 13px; color: #9ca3af; line-height: 1.5; margin-bottom: 20px;">
+          Mã xác thực đã được gửi tới <b id="displayForgotEmail" style="color: #ff304f;"></b>. Vui lòng nhập mã và mật khẩu mới.
+        </p>
+
+        <div id="forgotAlert2" class="auth-alert" role="alert">
+          <span>⚠️</span>
+          <span id="forgotAlertText2"></span>
+        </div>
+
+        <form id="forgotFormStep2" novalidate>
+          <div class="auth-group">
+            <label for="forgotCode" class="auth-label">Mã xác thực OTP (6 chữ số)</label>
+            <input 
+              type="text" 
+              id="forgotCode" 
+              class="auth-input" 
+              placeholder="Nhập mã 6 số" 
+              maxlength="6"
+              style="letter-spacing: 4px; font-weight: 700; text-align: center; font-size: 18px;"
+              required
+            >
+            <div id="forgotCodeError" class="auth-field-error">
+              <span>⚠️</span>
+              <span class="error-msg">Vui lòng nhập đủ 6 chữ số mã xác thực.</span>
+            </div>
+          </div>
+
+          <div class="auth-group">
+            <label for="forgotNewPassword" class="auth-label">Mật khẩu mới (Tối thiểu 6 ký tự)</label>
+            <input 
+              type="password" 
+              id="forgotNewPassword" 
+              class="auth-input" 
+              placeholder="Nhập mật khẩu mới" 
+              required
+            >
+            <div id="forgotNewPasswordError" class="auth-field-error">
+              <span>⚠️</span>
+              <span class="error-msg">Mật khẩu mới phải có tối thiểu 6 ký tự.</span>
+            </div>
+          </div>
+
+          <button type="submit" class="auth-submit-btn" id="btnConfirmReset" style="margin-top: 10px;">
+            <span class="btn-text">Xác Nhận Đổi Mật Khẩu</span>
+            <span class="auth-spinner" style="display: none;"></span>
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="js/particles.js?v=2.2"></script>
+  <script src="js/auth.js?v=2.2"></script>
+  <script src="js/login.js?v=2.2"></script>
+</body>
+</html>

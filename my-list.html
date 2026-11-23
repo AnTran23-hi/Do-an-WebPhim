@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danh Sách Của Tôi & Hồ Sơ - CineStream</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='%23ff2a5f'/><stop offset='100%' stop-color='%23e50914'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='%230e1017'/><polygon points='38,28 75,50 38,72' fill='url(%23g)'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=2.2">
+  <script>
+    try {
+      if (localStorage.getItem('cinestream_current_user') || sessionStorage.getItem('cinestream_current_user')) {
+        document.documentElement.classList.add('user-logged-in');
+      }
+    } catch (e) {}
+  </script>
+  <style>
+    .tab-btn {
+      background: transparent;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .tab-btn.active {
+      color: #fff;
+      border-bottom-color: var(--red-primary);
+    }
+  </style>
+<body>
+  <!-- 3D Cinema Embers & Floating Dust Canvas -->
+  <canvas id="cinemaEmbersCanvas" class="cinema-particles-canvas"></canvas>
+
+  <!-- NAVBAR -->
+  <header class="navbar scrolled">
+    <div class="container nav-container">
+      <div style="display: flex; align-items: center; gap: 32px;">
+        <a href="index.html" class="brand-logo">
+          <div class="logo-badge">🎬</div>
+          <span class="brand-name">CINE<span>STREAM</span></span>
+        </a>
+        <nav class="nav-menu">
+          <a href="index.html" class="nav-link">Trang chủ</a>
+
+          <!-- Mega Dropdown: Thể Loại -->
+          <div class="nav-dropdown">
+            <a href="search.html" class="nav-link">
+              Thể Loại <span class="dropdown-chevron">▼</span>
+            </a>
+            <div class="mega-dropdown-menu cols-3">
+              <div>
+                <a href="search.html?genre=Hành+Động" class="mega-item-link"><span class="mega-dot"></span>Hành Động</a>
+                <a href="search.html?genre=Viễn+Tưởng" class="mega-item-link"><span class="mega-dot"></span>Viễn Tưởng</a>
+                <a href="search.html?genre=Cổ+Trang" class="mega-item-link"><span class="mega-dot"></span>Cổ Trang</a>
+                <a href="search.html?genre=Võ+Thuật" class="mega-item-link"><span class="mega-dot"></span>Võ Thuật</a>
+                <a href="search.html?genre=Tiên+Hiệp" class="mega-item-link"><span class="mega-dot"></span>Tiên Hiệp</a>
+                <a href="search.html?genre=Huyền+Huyễn" class="mega-item-link"><span class="mega-dot"></span>Huyền Huyễn</a>
+              </div>
+              <div>
+                <a href="search.html?genre=Tình+Cảm" class="mega-item-link"><span class="mega-dot"></span>Tình Cảm</a>
+                <a href="search.html?genre=Tâm+Lý" class="mega-item-link"><span class="mega-dot"></span>Tâm Lý</a>
+                <a href="search.html?genre=Kinh+Dị" class="mega-item-link"><span class="mega-dot"></span>Kinh Dị</a>
+                <a href="search.html?genre=Hài+Hước" class="mega-item-link"><span class="mega-dot"></span>Hài Hước</a>
+                <a href="search.html?genre=Phiêu+Lưu" class="mega-item-link"><span class="mega-dot"></span>Phiêu Lưu</a>
+                <a href="search.html?genre=Gay+Cấn" class="mega-item-link"><span class="mega-dot"></span>Gay Cấn</a>
+              </div>
+              <div>
+                <a href="search.html?genre=Chiếu+Rạp" class="mega-item-link"><span class="mega-dot"></span>Chiếu Rạp</a>
+                <a href="search.html?genre=Anime" class="mega-item-link"><span class="mega-dot"></span>Anime</a>
+                <a href="search.html?genre=Hoạt+Hình" class="mega-item-link"><span class="mega-dot"></span>Hoạt Hình</a>
+                <a href="search.html?genre=Bí+Ẩn" class="mega-item-link"><span class="mega-dot"></span>Bí Ẩn</a>
+                <a href="search.html?genre=Chiến+Tranh" class="mega-item-link"><span class="mega-dot"></span>Chiến Tranh</a>
+                <a href="search.html?genre=Gia+Đình" class="mega-item-link"><span class="mega-dot"></span>Gia Đình</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mega Dropdown: Quốc Gia -->
+          <div class="nav-dropdown">
+            <a href="search.html" class="nav-link">
+              Quốc Gia <span class="dropdown-chevron">▼</span>
+            </a>
+            <div class="mega-dropdown-menu">
+              <div>
+                <a href="search.html?country=Trung+Quốc" class="mega-item-link"><span class="mega-dot"></span>Trung Quốc</a>
+                <a href="search.html?country=Hàn+Quốc" class="mega-item-link"><span class="mega-dot"></span>Hàn Quốc</a>
+                <a href="search.html?country=Nhật+Bản" class="mega-item-link"><span class="mega-dot"></span>Nhật Bản</a>
+                <a href="search.html?country=Việt+Nam" class="mega-item-link"><span class="mega-dot"></span>Việt Nam</a>
+                <a href="search.html?country=Âu+Mỹ" class="mega-item-link"><span class="mega-dot"></span>Âu Mỹ</a>
+              </div>
+              <div>
+                <a href="search.html?country=Thái+Lan" class="mega-item-link"><span class="mega-dot"></span>Thái Lan</a>
+                <a href="search.html?country=Đài+Loan" class="mega-item-link"><span class="mega-dot"></span>Đài Loan</a>
+                <a href="search.html?country=Ấn+Độ" class="mega-item-link"><span class="mega-dot"></span>Ấn Độ</a>
+                <a href="search.html?country=Hồng+Kông" class="mega-item-link"><span class="mega-dot"></span>Hồng Kông</a>
+                <a href="search.html?country=Anh+Quốc" class="mega-item-link"><span class="mega-dot"></span>Anh Quốc</a>
+              </div>
+            </div>
+          </div>
+
+          <a href="search.html?type=series" class="nav-link">Phim Bộ</a>
+          <a href="search.html?type=movie" class="nav-link">Phim Lẻ</a>
+          <a href="my-list.html" class="nav-link active">Tủ Phim</a>
+        </nav>
+      </div>
+
+      <div class="nav-actions">
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="container" style="padding-top: 100px; min-height: 85vh;">
+    <!-- Profile Card -->
+    <div class="glass-card" style="padding: 28px; border-radius: var(--radius-lg); margin-bottom: 32px;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px;">
+        <img id="profileAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid var(--red-primary);">
+        <div style="flex: 1; min-width: 200px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <h2 id="profileName" style="font-family: var(--font-heading); font-size: 24px; font-weight: 900; color: #fff;">An Tran</h2>
+            <span id="profileBadge" style="font-size: 11px; font-weight: 800; background: rgba(245, 158, 11, 0.15); color: var(--amber-gold); border: 1px solid rgba(245, 158, 11, 0.3); padding: 2px 10px; border-radius: 12px;">VIP 4K Ultra HD</span>
+          </div>
+          <p id="profileEmail" style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">antran@cinestream.vn</p>
+          <div style="font-size: 12px; color: #6b7280; margin-top: 6px;">Thành viên từ: 2024-01-15 • Bảo mật 2 lớp kích hoạt</div>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" onclick="window.CineAuth.switchAccount('my-list.html')" class="btn-secondary" style="font-size: 12px; padding: 10px 16px; cursor: pointer;">
+            🔄 Đổi tài khoản
+          </button>
+          <button onclick="editProfilePrompt()" class="btn-secondary" style="font-size: 12px; padding: 10px 16px;">
+            ✎ Sửa hồ sơ
+          </button>
+          <button onclick="window.CineAuth.logout()" class="btn-secondary" style="font-size: 12px; padding: 10px 16px; color: var(--red-hover);">
+            🚪 Đăng xuất
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS: Watchlist / Continue Watching / History -->
+    <div style="display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 24px;">
+      <button class="tab-btn active" id="tabWatchlistBtn" onclick="switchTab('watchlist')">
+        ❤️ Yêu Thích (<span id="countWatchlist">0</span>)
+      </button>
+      <button class="tab-btn" id="tabContinueBtn" onclick="switchTab('continue')">
+        ▶ Tiếp Tục Xem (<span id="countContinue">0</span>)
+      </button>
+      <button class="tab-btn" id="tabHistoryBtn" onclick="switchTab('history')">
+        🕒 Lịch Sử Xem
+      </button>
+
+      <button id="clearHistoryBtn" onclick="clearMyHistory()" style="margin-left: auto; display: none; background: transparent; color: var(--red-hover); font-size: 12px; font-weight: 700; cursor: pointer;">
+        🗑 Xóa lịch sử
+      </button>
+    </div>
+
+    <!-- CONTENT GRID -->
+    <div id="tabContentGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 18px; margin-bottom: 60px;">
+      <!-- Populated via script -->
+    </div>
+
+    <div id="tabEmptyMessage" style="display: none; text-align: center; padding: 60px 20px; color: var(--text-muted); font-size: 14px;">
+      Chưa có nội dung nào trong mục này.
+    </div>
+  </main>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="movieModalOverlay">
+    <div class="modal-content">
+      <button class="modal-close-btn" id="modalCloseBtn">✕</button>
+      <div id="modalDynamicContent"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- SCRIPTS -->
+  <script src="js/particles.js?v=2.2"></script>
+  <script src="js/api.js?v=2.2"></script>
+  <script src="js/auth.js?v=2.2"></script>
+  <script src="js/modal.js?v=2.2"></script>
+  <script>
+    let currentTab = 'watchlist';
+    let allMovies = [];
+    let progressMap = {};
+    let watchlistIds = [];
+    let historyList = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!window.CineAuth.isLoggedIn()) {
+        window.location.href = 'login.html?redirect=my-list.html';
+        return;
+      }
+      await loadMyData();
+      if (window.location.hash === '#history') {
+        switchTab('history');
+      }
+    });
+
+    async function loadMyData() {
+      allMovies = await window.CineAPI.getMovies();
+      window.CineModal.init(allMovies);
+
+      watchlistIds = await window.CineAPI.getWatchlist();
+      progressMap = await window.CineAPI.getProgressMap();
+      historyList = await window.CineAPI.getHistory();
+
+      const user = window.CineAuth.getUser();
+      if (user) {
+        document.getElementById('profileName').textContent = user.name;
+        document.getElementById('profileEmail').textContent = user.email;
+        document.getElementById('profileBadge').textContent = user.role === 'admin' ? 'Quản Trị Viên (Admin)' : user.membership;
+        document.getElementById('profileAvatar').src = user.avatar;
+      }
+
+      document.getElementById('countWatchlist').textContent = watchlistIds.length;
+      document.getElementById('countContinue').textContent = Object.keys(progressMap).length;
+
+      renderTabContent();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tab === 'watchlist' ? 'tabWatchlistBtn' : tab === 'continue' ? 'tabContinueBtn' : 'tabHistoryBtn').classList.add('active');
+      document.getElementById('clearHistoryBtn').style.display = tab === 'history' ? 'block' : 'none';
+      renderTabContent();
+    }
+
+    function renderTabContent() {
+      const container = document.getElementById('tabContentGrid');
+      const emptyMsg = document.getElementById('tabEmptyMessage');
+
+      let list = [];
+      if (currentTab === 'watchlist') {
+        list = allMovies.filter(m => watchlistIds.includes(m.id));
+      } else if (currentTab === 'continue') {
+        list = allMovies.filter(m => progressMap[m.id]);
+      } else if (currentTab === 'history') {
+        const histIds = historyList.map(h => h.movie_id || h.movieId);
+        list = histIds.map(id => allMovies.find(m => m.id === id)).filter(Boolean);
+      }
+
+      if (list.length > 0) {
+        emptyMsg.style.display = 'none';
+        container.style.display = 'grid';
+        container.innerHTML = list.map(m => {
+          const prog = progressMap[m.id];
+          const progressHtml = prog ? `
+            <div class="card-progress-bar">
+              <div class="card-progress-fill" style="width: ${prog.progressPercent}%;"></div>
+            </div>
+          ` : '';
+
+          return `
+            <div class="movie-card" onclick="window.location.href='movie.html?id=${m.id}'">
+              <div class="card-poster">
+                <img src="${m.poster}" alt="${m.title}" loading="lazy">
+                <div class="card-glare"></div>
+                ${progressHtml}
+                <div class="card-hover-overlay">
+                  <div class="card-action-bar">
+                    <button onclick="event.stopPropagation(); window.location.href='watch.html?id=${m.id}'" class="btn-card-circle btn-play-red" title="Phát phim">▶</button>
+                    <button onclick="event.stopPropagation(); window.location.href='movie.html?id=${m.id}'" class="btn-card-circle" style="margin-left: auto;" title="Chi tiết phim">ℹ</button>
+                  </div>
+                </div>
+              </div>
+              <div class="card-info">
+                <div class="card-title">${m.title}</div>
+                <div class="card-submeta"><span>${m.releaseYear}</span><span class="card-rating">★ ${(m.rating || 9.0).toFixed(1)}</span></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        setup3DCardTilt();
+      } else {
+        container.style.display = 'none';
+        emptyMsg.style.display = 'block';
+      }
+    }
+
+    function setup3DCardTilt() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      document.querySelectorAll('.movie-card').forEach(card => {
+        const glare = card.querySelector('.card-glare');
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const rotX = ((rect.height / 2 - y) / (rect.height / 2)) * 10;
+          const rotY = ((x - rect.width / 2) / (rect.width / 2)) * 10;
+          card.style.transform = `perspective(1000px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateZ(8px) scale3d(1.03, 1.03, 1.03)`;
+          if (glare) {
+            glare.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(255,255,255,0.18) 0%, transparent 65%)`;
+            glare.style.opacity = '1';
+          }
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px) scale(1)';
+          if (glare) glare.style.opacity = '0';
+        });
+      });
+    }
+
+    function editProfilePrompt() {
+      const name = prompt('Nhập tên hiển thị mới:', window.CineAuth.getUser()?.name || '');
+      if (name && name.trim()) {
+        window.CineAuth.updateProfile(name.trim(), window.CineAuth.getUser()?.email || '');
+        loadMyData();
+      }
+    }
+
+    async function clearMyHistory() {
+      if (confirm('Xóa toàn bộ lịch sử xem phim của bạn?')) {
+        await window.CineAPI.clearHistory();
+        historyList = [];
+        renderTabContent();
+        window.showToast('Đã xóa toàn bộ lịch sử xem phim!', 'success');
+      }
+    }
+  </script>
+</body>
+</html>

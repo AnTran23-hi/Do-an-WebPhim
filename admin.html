@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bảng Quản Trị Hệ Thống (Admin CMS) - CineStream 3D</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='%23ff304f'/><stop offset='100%' stop-color='%23ff1738'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='%2308090d'/><polygon points='38,28 75,50 38,72' fill='url(%23g)'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=2.2">
+  <script>
+    try {
+      if (localStorage.getItem('cinestream_current_user') || sessionStorage.getItem('cinestream_current_user')) {
+        document.documentElement.classList.add('user-logged-in');
+      }
+    } catch (e) {}
+  </script>
+  <style>
+    .stat-card {
+      background: linear-gradient(135deg, rgba(20, 21, 27, 0.9) 0%, rgba(14, 15, 21, 0.9) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .stat-num {
+      font-family: var(--font-heading);
+      font-size: 26px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.1;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .form-control {
+      background: #14151b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      transition: border-color 0.2s;
+    }
+    .form-control:focus {
+      border-color: var(--red-primary);
+    }
+    .btn-action-sm {
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+  </style>
+<body>
+  <!-- 3D Cinema Embers & Floating Dust Canvas -->
+  <canvas id="cinemaEmbersCanvas" class="cinema-particles-canvas"></canvas>
+
+  <!-- NAVBAR -->
+  <header class="navbar scrolled">
+    <div class="container nav-container">
+      <div style="display: flex; align-items: center; gap: 32px;">
+        <a href="index.html" class="brand-logo">
+          <div class="logo-badge">🎬</div>
+          <span class="brand-name">CINE<span>STREAM</span></span>
+        </a>
+        <nav class="nav-menu">
+          <a href="index.html" class="nav-link">Trang chủ</a>
+          <a href="search.html" class="nav-link">Tìm kiếm</a>
+          <a href="my-list.html" class="nav-link">Hồ sơ cá nhân</a>
+        </nav>
+      </div>
+
+      <div class="nav-actions" style="display: flex; align-items: center; gap: 12px;">
+        <span style="font-size: 12px; font-weight: 800; color: var(--amber-gold); border: 1px solid rgba(245, 158, 11, 0.4); padding: 4px 10px; border-radius: 6px; background: rgba(245, 158, 11, 0.1);">
+          🛡️ BẢNG QUẢN TRỊ ADMIN
+        </span>
+        <button type="button" onclick="window.CineAuth.logout()" class="btn-secondary" style="font-size: 12px; padding: 6px 14px; cursor: pointer; color: var(--red-hover);">
+          🚪 Đăng xuất
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- GUARD SCREEN (NON-ADMIN) -->
+  <div id="adminGuard" style="display: none; align-items: center; justify-content: center; min-height: 80vh; padding: 20px;">
+    <div class="glass-card" style="max-width: 440px; width: 100%; padding: 40px; border-radius: var(--radius-xl); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px;">
+      <div style="font-size: 48px; color: var(--red-hover);">🔒</div>
+      <h2 style="font-family: var(--font-heading); font-size: 24px; font-weight: 900; color: #fff;">Yêu Cầu Quyền Quản Trị Viên</h2>
+      <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+        Khu vực này được bảo mật và chỉ dành cho Quản trị viên hệ thống CineStream để quản lý danh mục và nguồn stream SQL.
+      </p>
+      <a href="login.html?redirect=admin.html" class="btn-primary" style="width: 100%; justify-content: center; text-decoration: none; margin-top: 8px;">
+        🔐 Đăng Nhập Tài Khoản Admin
+      </a>
+      <a href="index.html" style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Quay lại Trang Chủ</a>
+    </div>
+  </div>
+
+  <!-- ADMIN CONTENT -->
+  <div id="adminContent" style="display: none; padding-top: 100px; min-height: 85vh;">
+    <div class="container">
+      <!-- Header with Action Buttons -->
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px;">
+        <div>
+          <span style="font-size: 12px; font-weight: 800; color: var(--amber-gold); text-transform: uppercase;">Trung Tâm Điều Hành (CMS)</span>
+          <h1 style="font-family: var(--font-heading); font-size: 32px; font-weight: 900; color: #fff; margin-top: 2px;">
+            Quản Lý Phim, Nguồn Stream & Nhập Tự Động
+          </h1>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <button id="btnOpenImporterModal" class="btn-primary" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4); font-size: 13px; padding: 10px 18px;">
+            ⚡ Nhập Phim Bằng URL / Slug
+          </button>
+          <button id="btnAddNewMovie" class="btn-primary" style="font-size: 13px; padding: 10px 18px;">
+            + Thêm Thủ Công
+          </button>
+          <button id="btnResetDatabase" class="btn-secondary" style="font-size: 12px; padding: 10px 14px;" title="Khôi phục lại kho phim mẫu gốc">
+            🔄 Khôi phục mẫu
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats Cards -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 30px;">
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(255, 23, 56, 0.15); color: var(--red-hover);">🎬</div>
+          <div>
+            <div style="font-size: 12px; color: var(--text-muted);">Tổng Phim Lẻ</div>
+            <div class="stat-num" id="statMoviesCount">0</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: var(--amber-gold);">📺</div>
+          <div>
+            <div style="font-size: 12px; color: var(--text-muted);">Phim Bộ / Series</div>
+            <div class="stat-num" id="statSeriesCount">0</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">📡</div>
+          <div>
+            <div style="font-size: 12px; color: var(--text-muted);">Phim Có Nguồn HLS/MP4</div>
+            <div class="stat-num" id="statValidSourcesCount">0</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa;">⭐</div>
+          <div>
+            <div style="font-size: 12px; color: var(--text-muted);">Điểm Đánh Giá TB</div>
+            <div class="stat-num" id="statAvgRating">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="glass-card" style="padding: 16px 20px; border-radius: var(--radius-md); margin-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;">
+        <div style="display: flex; align-items: center; background: rgba(255,255,255,0.06); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 8px 14px; width: 340px;">
+          <span style="margin-right: 8px; color: var(--text-muted);">🔎</span>
+          <input type="text" id="adminSearchInput" placeholder="Tìm kiếm theo tên phim tiếng Việt hoặc tên gốc..." style="background: transparent; color: #fff; font-size: 13px; width: 100%;">
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="font-size: 12px; color: var(--text-muted);">Lọc định dạng:</span>
+          <select id="adminTypeFilter" class="filter-select" style="background: #141620;">
+            <option value="all">Tất cả định dạng</option>
+            <option value="movie">Chỉ phim lẻ</option>
+            <option value="series">Chỉ phim bộ</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Movies Table -->
+      <div class="glass-card" style="border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 60px;">
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; min-width: 850px;">
+            <thead style="background: rgba(0, 0, 0, 0.6); border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 11px; text-transform: uppercase;">
+              <tr>
+                <th style="padding: 14px 16px;">Phim & Tiêu Đề</th>
+                <th style="padding: 14px 16px;">Định Dạng</th>
+                <th style="padding: 14px 16px;">Quốc Gia</th>
+                <th style="padding: 14px 16px;">Năm</th>
+                <th style="padding: 14px 16px;">Trạng Thái Nguồn</th>
+                <th style="padding: 14px 16px;">Điểm</th>
+                <th style="padding: 14px 16px; text-align: right;">Thao Tác</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody">
+              <!-- Populated via admin.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOVIE IMPORTER MODAL (PHẦN 3) -->
+  <div class="modal-overlay" id="importerModal" style="display: none; align-items: center; justify-content: center; z-index: 1000; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px);">
+    <div class="modal-content" style="max-width: 760px; width: 92%; padding: 28px; background: #14151b; border: 1px solid rgba(255, 23, 56, 0.3); border-radius: 20px; box-shadow: 0 25px 60px rgba(0,0,0,0.9);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle);">
+        <div>
+          <h3 style="font-family: var(--font-heading); font-size: 22px; font-weight: 800; color: #fff;">
+            ⚡ Công Cụ Nhập Phim Bằng URL / Mã Slug
+          </h3>
+          <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+            Nhập đường dẫn trang phim hoặc mã slug từ nguồn công khai. Tự động lấy metadata, danh sách tập và nguồn HLS/Embed.
+          </p>
+        </div>
+        <button id="closeImporterBtn" style="background: transparent; color: #fff; font-size: 20px; cursor: pointer;">✕</button>
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+        <input type="text" id="importInput" class="form-control" placeholder="Ví dụ: trai-tim-cua-ke-ky-sinh hoặc https://phimmotchill.mom/phim/trai-tim-cua-ke-ky-sinh" style="flex: 1;">
+        <button id="btnFetchImportPreview" class="btn-primary" style="padding: 10px 20px; white-space: nowrap;">
+          🔍 Lấy Thông Tin
+        </button>
+      </div>
+
+      <!-- Preview Container -->
+      <div id="importPreviewArea" style="display: none; background: rgba(0,0,0,0.4); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 20px; margin-bottom: 20px;">
+        <div style="display: flex; gap: 18px; margin-bottom: 16px;">
+          <img id="prevPoster" src="" style="width: 90px; height: 130px; border-radius: 8px; object-fit: cover; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1);">
+          <div style="flex: 1; min-width: 0;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <h4 id="prevTitle" style="font-size: 18px; font-weight: 800; color: #fff;"></h4>
+              <span id="prevDuplicateBadge" style="font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 4px;"></span>
+            </div>
+            <div id="prevSub" style="font-size: 12px; color: var(--text-muted); font-style: italic; margin-top: 2px;"></div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-size: 11px; color: #d1d5db;">
+              <span id="prevYear" style="background: rgba(255,255,255,0.08); padding: 2px 8px; border-radius: 4px;"></span>
+              <span id="prevCountry" style="background: rgba(255,255,255,0.08); padding: 2px 8px; border-radius: 4px;"></span>
+              <span id="prevType" style="background: rgba(255,255,255,0.08); padding: 2px 8px; border-radius: 4px;"></span>
+              <span id="prevQuality" style="background: rgba(255, 23, 56, 0.15); color: #ff304f; padding: 2px 8px; border-radius: 4px; font-weight: 700;"></span>
+            </div>
+            <p id="prevOverview" style="font-size: 12px; color: #9ca3af; margin-top: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5;"></p>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 12px; border-top: 1px solid var(--border-subtle); padding-top: 14px;">
+          <div>
+            <span style="color: var(--text-muted);">Số tập tìm thấy:</span>
+            <strong id="prevEpCount" style="color: #fff; margin-left: 6px;"></strong>
+          </div>
+          <div>
+            <span style="color: var(--text-muted);">Số nguồn phát (HLS/Embed):</span>
+            <strong id="prevSourceCount" style="color: #10b981; margin-left: 6px;"></strong>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button id="btnCancelImport" class="btn-secondary">Hủy</button>
+        <button id="btnConfirmSaveImport" class="btn-primary" style="display: none; background: #10b981; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);">
+          💾 Xác Nhận Lưu Vào SQL
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOURCES MANAGEMENT MODAL (PHẦN 4) -->
+  <div class="modal-overlay" id="sourcesModal" style="display: none; align-items: center; justify-content: center; z-index: 1000; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px);">
+    <div class="modal-content" style="max-width: 820px; width: 92%; padding: 28px; background: #14151b; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 20px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle);">
+        <div>
+          <h3 id="sourcesModalTitle" style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #fff;">
+            Quản Lý Nguồn Phát Video
+          </h3>
+          <p id="sourcesModalSub" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;"></p>
+        </div>
+        <button id="closeSourcesModalBtn" style="background: transparent; color: #fff; font-size: 20px; cursor: pointer;">✕</button>
+      </div>
+
+      <!-- Add New Source Section -->
+      <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px; margin-bottom: 20px;">
+        <div style="font-size: 12px; font-weight: 700; color: #fff; margin-bottom: 10px;">+ Thêm Nguồn Phát Mới</div>
+        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+          <input type="text" id="newSourceUrl" class="form-control" placeholder="URL luồng (.m3u8, .mp4, iframe embed)">
+          <input type="text" id="newServerName" class="form-control" placeholder="Tên server (VD: Server VIP #1)">
+          <select id="newSourceType" class="form-control">
+            <option value="hls">HLS (.m3u8)</option>
+            <option value="mp4">MP4 Direct</option>
+            <option value="embed">Embed (Nhúng)</option>
+            <option value="youtube">YouTube</option>
+          </select>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button id="btnTestNewSource" class="btn-action-sm" style="background: rgba(255,255,255,0.08); color: #fff;">
+            🩺 Kiểm tra nguồn trước
+          </button>
+          <button id="btnSubmitNewSource" class="btn-action-sm" style="background: var(--red-primary); color: #fff;">
+            + Lưu nguồn vào SQL
+          </button>
+        </div>
+      </div>
+
+      <!-- Sources List -->
+      <div id="sourcesListContainer" style="max-height: 340px; overflow-y: auto;" class="no-scrollbar">
+        <!-- Rendered via admin.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT MOVIE MODAL -->
+  <div class="modal-overlay" id="adminFormModal" style="display: none; align-items: center; justify-content: center; z-index: 1000; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px);">
+    <div class="modal-content" style="max-width: 720px; width: 92%; padding: 30px; background: #14151b; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 20px; max-height: 90vh; overflow-y: auto;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle);">
+        <h3 id="formModalTitle" style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #fff;">
+          Thêm Phim Mới Vào Nền Tảng
+        </h3>
+        <button id="closeFormModalBtn" style="background: transparent; color: #fff; font-size: 18px; cursor: pointer;">✕</button>
+      </div>
+
+      <form id="movieAdminForm">
+        <input type="hidden" id="formId">
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="form-group">
+            <label>Tên phim (Tiếng Việt)</label>
+            <input type="text" id="formTitle" class="form-control" required placeholder="Ví dụ: Kỷ Nguyên Đột Phá">
+          </div>
+          <div class="form-group">
+            <label>Tên gốc (Original Title)</label>
+            <input type="text" id="formOriginalTitle" class="form-control" placeholder="Cyber Reckoning">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
+          <div class="form-group">
+            <label>Định dạng</label>
+            <select id="formType" class="form-control">
+              <option value="movie">Phim lẻ</option>
+              <option value="series">Phim bộ</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Quốc gia</label>
+            <select id="formCountry" class="form-control">
+              <option value="Việt Nam">Việt Nam</option>
+              <option value="Hàn Quốc">Hàn Quốc</option>
+              <option value="Trung Quốc">Trung Quốc</option>
+              <option value="Nhật Bản">Nhật Bản</option>
+              <option value="Âu Mỹ">Âu Mỹ</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Năm phát hành</label>
+            <input type="number" id="formReleaseYear" class="form-control" value="2026">
+          </div>
+          <div class="form-group">
+            <label>Điểm đánh giá (0-10)</label>
+            <input type="number" id="formRating" step="0.1" class="form-control" value="9.0">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label>Thời lượng</label>
+            <input type="text" id="formDuration" class="form-control" value="2 giờ 15 phút">
+          </div>
+          <div class="form-group">
+            <label>Độ tuổi</label>
+            <select id="formAgeRating" class="form-control">
+              <option value="P">P (Mọi lứa tuổi)</option>
+              <option value="13+">13+</option>
+              <option value="16+">16+</option>
+              <option value="18+">18+</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Chất lượng</label>
+            <select id="formQuality" class="form-control">
+              <option value="4K Ultra HD">4K Ultra HD</option>
+              <option value="1080p Full HD">1080p Full HD</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Thể loại (phân cách bằng dấu phẩy)</label>
+          <input type="text" id="formGenres" class="form-control" value="Hành Động, Viễn Tưởng, Gay Cấn">
+        </div>
+
+        <div class="form-group">
+          <label>Link Poster (Ảnh dọc 2:3)</label>
+          <input type="text" id="formPoster" class="form-control" value="https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&auto=format&fit=crop&q=80">
+        </div>
+
+        <div class="form-group">
+          <label>Link Backdrop (Ảnh ngang 16:9)</label>
+          <input type="text" id="formBackdrop" class="form-control" value="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1600&auto=format&fit=crop&q=85">
+        </div>
+
+        <div class="form-group">
+          <label>Nguồn video chính (link HLS .m3u8, MP4 hoặc Embed)</label>
+          <input type="text" id="formVideoUrl" class="form-control" value="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" placeholder="Dán link .m3u8, .mp4 hoặc link Embed">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="form-group">
+            <label>Đạo diễn</label>
+            <input type="text" id="formDirector" class="form-control" placeholder="Tên đạo diễn">
+          </div>
+          <div class="form-group">
+            <label>Diễn viên chính (phân cách bằng dấu phẩy)</label>
+            <input type="text" id="formCast" class="form-control" placeholder="Diễn viên 1, Diễn viên 2">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Tóm tắt cốt truyện</label>
+          <textarea id="formOverview" rows="3" class="form-control" placeholder="Tóm tắt ngắn gọn nội dung phim..."></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
+          <button type="button" onclick="document.getElementById('adminFormModal').style.display='none'" class="btn-secondary">Hủy</button>
+          <button type="submit" class="btn-primary">Lưu Phim Vào SQL</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- SCRIPTS -->
+  <script src="js/particles.js?v=2.2"></script>
+  <script src="js/api.js?v=2.2"></script>
+  <script src="js/auth.js?v=2.2"></script>
+  <script src="js/modal.js?v=2.2"></script>
+  <script src="js/admin.js?v=2.2"></script>
+</body>
+</html>

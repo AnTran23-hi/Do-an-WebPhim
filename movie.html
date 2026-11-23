@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thông Tin Phim - CineStream</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='%23ff304f'/><stop offset='100%' stop-color='%23ff1738'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='%2308090d'/><polygon points='38,28 75,50 38,72' fill='url(%23g)'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=2.2">
+  <link rel="stylesheet" href="css/detail.css?v=2.2">
+  <script>
+    try {
+      if (localStorage.getItem('cinestream_current_user') || sessionStorage.getItem('cinestream_current_user')) {
+        document.documentElement.classList.add('user-logged-in');
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body class="detail-page-body">
+
+  <!-- 3D Cinema Embers & Floating Dust Canvas -->
+  <canvas id="cinemaEmbersCanvas" class="cinema-particles-canvas"></canvas>
+
+  <!-- NAVBAR -->
+  <header class="navbar scrolled" id="navbar">
+    <div class="container nav-container">
+      <div style="display: flex; align-items: center; gap: 32px;">
+        <a href="index.html" class="brand-logo">
+          <div class="logo-badge">🎬</div>
+          <span class="brand-name">CINE<span>STREAM</span></span>
+        </a>
+
+        <nav class="nav-menu">
+          <a href="index.html" class="nav-link">Trang chủ</a>
+
+          <!-- Mega Dropdown: Thể Loại -->
+          <div class="nav-dropdown">
+            <a href="search.html" class="nav-link">
+              Thể Loại <span class="dropdown-chevron">▼</span>
+            </a>
+            <div class="mega-dropdown-menu cols-3">
+              <div>
+                <a href="search.html?genre=Hành+Động" class="mega-item-link"><span class="mega-dot"></span>Hành Động</a>
+                <a href="search.html?genre=Viễn+Tưởng" class="mega-item-link"><span class="mega-dot"></span>Viễn Tưởng</a>
+                <a href="search.html?genre=Cổ+Trang" class="mega-item-link"><span class="mega-dot"></span>Cổ Trang</a>
+                <a href="search.html?genre=Võ+Thuật" class="mega-item-link"><span class="mega-dot"></span>Võ Thuật</a>
+                <a href="search.html?genre=Tiên+Hiệp" class="mega-item-link"><span class="mega-dot"></span>Tiên Hiệp</a>
+                <a href="search.html?genre=Huyền+Huyễn" class="mega-item-link"><span class="mega-dot"></span>Huyền Huyễn</a>
+              </div>
+              <div>
+                <a href="search.html?genre=Tình+Cảm" class="mega-item-link"><span class="mega-dot"></span>Tình Cảm</a>
+                <a href="search.html?genre=Tâm+Lý" class="mega-item-link"><span class="mega-dot"></span>Tâm Lý</a>
+                <a href="search.html?genre=Kinh+Dị" class="mega-item-link"><span class="mega-dot"></span>Kinh Dị</a>
+                <a href="search.html?genre=Hài+Hước" class="mega-item-link"><span class="mega-dot"></span>Hài Hước</a>
+                <a href="search.html?genre=Phiêu+Lưu" class="mega-item-link"><span class="mega-dot"></span>Phiêu Lưu</a>
+                <a href="search.html?genre=Gay+Cấn" class="mega-item-link"><span class="mega-dot"></span>Gay Cấn</a>
+              </div>
+              <div>
+                <a href="search.html?genre=Chiếu+Rạp" class="mega-item-link"><span class="mega-dot"></span>Chiếu Rạp</a>
+                <a href="search.html?genre=Anime" class="mega-item-link"><span class="mega-dot"></span>Anime</a>
+                <a href="search.html?genre=Hoạt+Hình" class="mega-item-link"><span class="mega-dot"></span>Hoạt Hình</a>
+                <a href="search.html?genre=Bí+Ẩn" class="mega-item-link"><span class="mega-dot"></span>Bí Ẩn</a>
+                <a href="search.html?genre=Chiến+Tranh" class="mega-item-link"><span class="mega-dot"></span>Chiến Tranh</a>
+                <a href="search.html?genre=Gia+Đình" class="mega-item-link"><span class="mega-dot"></span>Gia Đình</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mega Dropdown: Quốc Gia -->
+          <div class="nav-dropdown">
+            <a href="search.html" class="nav-link">
+              Quốc Gia <span class="dropdown-chevron">▼</span>
+            </a>
+            <div class="mega-dropdown-menu">
+              <div>
+                <a href="search.html?country=Trung+Quốc" class="mega-item-link"><span class="mega-dot"></span>Trung Quốc</a>
+                <a href="search.html?country=Hàn+Quốc" class="mega-item-link"><span class="mega-dot"></span>Hàn Quốc</a>
+                <a href="search.html?country=Nhật+Bản" class="mega-item-link"><span class="mega-dot"></span>Nhật Bản</a>
+                <a href="search.html?country=Việt+Nam" class="mega-item-link"><span class="mega-dot"></span>Việt Nam</a>
+                <a href="search.html?country=Âu+Mỹ" class="mega-item-link"><span class="mega-dot"></span>Âu Mỹ</a>
+              </div>
+              <div>
+                <a href="search.html?country=Thái+Lan" class="mega-item-link"><span class="mega-dot"></span>Thái Lan</a>
+                <a href="search.html?country=Đài+Loan" class="mega-item-link"><span class="mega-dot"></span>Đài Loan</a>
+                <a href="search.html?country=Ấn+Độ" class="mega-item-link"><span class="mega-dot"></span>Ấn Độ</a>
+                <a href="search.html?country=Hồng+Kông" class="mega-item-link"><span class="mega-dot"></span>Hồng Kông</a>
+                <a href="search.html?country=Anh+Quốc" class="mega-item-link"><span class="mega-dot"></span>Anh Quốc</a>
+              </div>
+            </div>
+          </div>
+
+          <a href="search.html?type=series" class="nav-link">Phim Bộ</a>
+          <a href="search.html?type=movie" class="nav-link">Phim Lẻ</a>
+          <a href="my-list.html" class="nav-link">
+            Tủ Phim
+            <span id="navWatchlistBadge" style="background: rgba(255, 23, 56, 0.2); color: #ff304f; font-size: 11px; padding: 1px 7px; border-radius: 10px; margin-left: 2px;">0</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="nav-actions">
+        <!-- Live Quick Search with Autocomplete Dropdown -->
+        <div class="search-bar-wrap">
+          <span style="font-size: 14px; color: var(--text-muted);">🔍</span>
+          <input type="text" id="navSearchInput" placeholder="Tìm kiếm phim..." autocomplete="off">
+          <div id="navSearchDropdown" class="search-dropdown-menu no-scrollbar"></div>
+        </div>
+
+        <!-- User Navigation: Login Button or User Dropdown -->
+        <a href="login.html" id="navLoginBtn" class="nav-login-btn">
+          Đăng nhập
+        </a>
+
+        <div id="userNavContainer" style="display: none; position: relative;">
+          <button id="userAvatarBtn" class="user-avatar-btn" aria-label="Hồ sơ người dùng">
+            <img id="navUserAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80" alt="Avatar">
+            <span id="navUserDisplayName" style="font-size: 13px; font-weight: 700; color: #fff; max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">An Tran</span>
+            <span style="font-size: 11px; color: #9ca3af;">▼</span>
+          </button>
+
+          <div id="userDropdown" class="dropdown-menu">
+            <div style="padding: 10px; border-bottom: 1px solid var(--border-subtle); display: flex; flex-direction: column;">
+              <strong id="dropdownUserName" style="font-size: 13px; color: #fff;">An Tran</strong>
+              <span id="dropdownUserRole" style="font-size: 11px; color: var(--amber-gold); font-weight: 600;">VIP 4K Ultra HD</span>
+            </div>
+            <a href="my-list.html" class="dropdown-item">❤️ Danh sách yêu thích</a>
+            <a href="my-list.html#history" class="dropdown-item">🕒 Lịch sử xem phim</a>
+            <a href="admin.html" class="dropdown-item" id="dropdownAdminLink" style="display: none; color: var(--amber-gold);">🛡️ Bảng quản trị Admin</a>
+            <div style="border-top: 1px solid var(--border-subtle); margin-top: 4px; padding-top: 4px;">
+              <button type="button" onclick="window.CineAuth.switchAccount()" class="dropdown-item" style="width: 100%; border: none; background: transparent; color: #60a5fa; text-align: left; cursor: pointer;">
+                🔄 Chuyển tài khoản
+              </button>
+              <button type="button" onclick="window.CineAuth.logout()" class="dropdown-item" style="width: 100%; border: none; background: transparent; color: var(--red-hover); text-align: left; cursor: pointer;">
+                🚪 Đăng xuất
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO BACKDROP BANNER -->
+  <div class="detail-hero-backdrop">
+    <img id="detailBackdropImg" src="" alt="Backdrop" class="detail-backdrop-img">
+    <div class="detail-backdrop-overlay"></div>
+  </div>
+
+  <!-- MAIN DETAIL CONTAINER -->
+  <main class="detail-container">
+    <!-- Breadcrumb -->
+    <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); margin-bottom: 20px; flex-wrap: wrap;">
+      <a href="index.html" style="color: #d1d5db;">🏠 Trang chủ</a>
+      <span style="color: #4b5563;">/</span>
+      <span id="detailBreadcrumbCat" style="color: #d1d5db;">Phim</span>
+      <span style="color: #4b5563;">/</span>
+      <span id="detailBreadcrumbTitle" style="color: var(--red-hover); font-weight: 700;">Đang tải...</span>
+    </div>
+
+    <!-- MAIN GRID: Left Poster & Right Info -->
+    <div class="detail-grid">
+      <!-- Left Column: 3D Poster & CTA -->
+      <div class="detail-left-col">
+        <div class="detail-poster-wrap">
+          <img id="detailPosterImg" src="" alt="Movie Poster" class="detail-poster-img">
+          <span id="detailQualityBadge" class="detail-poster-badge">1080P VIP</span>
+        </div>
+
+        <!-- Primary CTA: Watch Movie -->
+        <button id="btnWatchNow" class="detail-cta-watch">
+          ▶ Xem Phim Ngay
+        </button>
+
+        <!-- Secondary Actions -->
+        <div class="detail-secondary-actions">
+          <button id="btnWatchTrailer" class="detail-btn-action" style="color: #f59e0b; border-color: rgba(245, 158, 11, 0.3);">
+            🎬 Trailer
+          </button>
+          <button id="btnToggleWatchlist" class="detail-btn-action">
+            ❤️ Yêu Thích
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Column: Metadata & Overview -->
+      <div class="detail-right-col">
+        <h1 id="detailTitleVi" class="detail-title-vi">Đang tải...</h1>
+        <div id="detailTitleEn" class="detail-title-en">Loading...</div>
+
+        <!-- Meta Pills Row -->
+        <div class="detail-pills-row">
+          <span id="detailRatingPill" class="pill-rating">★ 9.0 IMDb</span>
+          <span id="detailStatusPill" class="pill-status">Hoàn Tất</span>
+          <span id="detailQualityPill" class="pill-quality">Full HD Vietsub</span>
+          <span id="detailYearPill" class="pill-meta-gray">2026</span>
+          <span id="detailDurationPill" class="pill-meta-gray">45 phút/tập</span>
+          <span id="detailCountryPill" class="pill-meta-gray">Quốc tế</span>
+          <span id="detailAgePill" class="pill-meta-gray">16+</span>
+        </div>
+
+        <!-- Genres Tags -->
+        <div id="detailGenresBox" class="detail-genres-wrap" style="margin-top: 4px;"></div>
+
+        <!-- Metadata Definition Table -->
+        <div class="detail-meta-table">
+          <div class="detail-meta-item">
+            <span class="detail-meta-label">Đạo diễn:</span>
+            <span id="detailDirector" class="detail-meta-val">Đang cập nhật</span>
+          </div>
+          <div class="detail-meta-item">
+            <span class="detail-meta-label">Quốc gia:</span>
+            <span id="detailCountry" class="detail-meta-val">Quốc tế</span>
+          </div>
+          <div class="detail-meta-item">
+            <span class="detail-meta-label">Diễn viên:</span>
+            <span id="detailCast" class="detail-meta-val">Đang cập nhật</span>
+          </div>
+          <div class="detail-meta-item">
+            <span class="detail-meta-label">Thời lượng:</span>
+            <span id="detailDuration" class="detail-meta-val">45 phút</span>
+          </div>
+          <div class="detail-meta-item">
+            <span class="detail-meta-label">Định dạng:</span>
+            <span id="detailType" class="detail-meta-val">Phim bộ</span>
+          </div>
+          <div class="detail-meta-item">
+            <span class="detail-meta-label">Lượt xem:</span>
+            <span id="detailViews" class="detail-meta-val">12,450 lượt</span>
+          </div>
+        </div>
+
+        <!-- MotChill Interactive Star Rating Widget -->
+        <div style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px 18px; margin: 16px 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <div style="font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px;">
+              ⭐ Đánh Giá Phim (Nhấp vào sao để vote)
+            </div>
+            <div id="interactiveStarPicker" class="comment-rating-stars" style="font-size: 20px;">
+              <!-- 10 Stars dynamically wired in detail.js -->
+            </div>
+          </div>
+          <div style="text-align: right;">
+            <div id="detailRatingScoreDisplay" style="font-size: 22px; font-weight: 900; color: #f59e0b; font-family: var(--font-heading);">
+              ★ 9.0 <span style="font-size: 13px; color: #9ca3af; font-weight: 400;">/ 10</span>
+            </div>
+            <div id="detailRatingVotesDisplay" style="font-size: 11px; color: #9ca3af;">Đang tải lượt đánh giá...</div>
+          </div>
+        </div>
+
+        <!-- Synopsis Box -->
+        <div class="detail-synopsis-box">
+          <h3 class="detail-synopsis-heading">
+            📖 Tóm Tắt Cốt Truyện
+          </h3>
+          <p id="detailOverview" class="detail-synopsis-text">
+            Nội dung phim đang cập nhật...
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- EPISODES SELECTION SECTION (MotChill Signature) -->
+    <section class="detail-episodes-section" id="detailEpisodesSection">
+      <div class="detail-ep-header">
+        <h2 class="detail-ep-title">
+          <span>📺 Danh Sách Tập Phim</span>
+          <span id="detailTotalEpBadge" style="font-size: 11px; font-weight: 800; background: rgba(255, 23, 56, 0.15); color: #ff304f; border: 1px solid rgba(255, 23, 56, 0.3); padding: 2px 8px; border-radius: 20px;">
+            0 tập
+          </span>
+        </h2>
+
+        <!-- Quick Episode Search Input -->
+        <input type="text" id="detailEpSearchInput" class="detail-ep-search" placeholder="🔍 Nhập số tập cần xem...">
+      </div>
+
+      <!-- Range Tabs (for large series like Tiên Nghịch 163 episodes) -->
+      <div class="ep-tabs-bar no-scrollbar" id="detailEpRangeTabs" style="display: none;"></div>
+
+      <!-- Episodes Grid -->
+      <div class="detail-ep-grid no-scrollbar" id="detailEpGrid"></div>
+    </section>
+
+    <!-- AVAILABLE STREAM SERVERS PREVIEW -->
+    <div style="background: rgba(20, 21, 27, 0.85); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 18px 22px; margin-bottom: 40px;">
+      <h3 style="font-family: var(--font-heading); font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 12px; text-transform: uppercase;">
+        ⚡ Máy Chủ Phát Sẵn Sàng
+      </h3>
+      <div id="detailServersList" style="display: flex; gap: 10px; flex-wrap: wrap;"></div>
+    </div>
+
+    <!-- MOTCHILL COMMENTS & REVIEWS SECTION (SQLITE BACKED) -->
+    <section class="motchill-comments-wrap" id="movieCommentsSection">
+      <div class="comments-header">
+        <h3 class="comments-heading">
+          <span>💬 BÌNH LUẬN & ĐÁNH GIÁ</span>
+          <span class="comments-count-pill" id="commentsCountPill">0</span>
+        </h3>
+        <span style="font-size: 12px; color: #9ca3af;">Quy định: Tôn trọng người đọc, không spoil nội dung</span>
+      </div>
+
+      <!-- Comment Form -->
+      <form id="commentForm" class="comment-form-box" onsubmit="return false;">
+        <img id="commentFormAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80" alt="Avatar" class="comment-user-avatar">
+        <div class="comment-input-area">
+          <div style="display: flex; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; align-items: center;">
+            <input type="text" id="commentAuthorInput" placeholder="Tên của bạn..." value="An Tran" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 6px 12px; color: #fff; font-size: 12px; width: 180px;">
+            <span style="font-size: 12px; color: #9ca3af;">Chấm điểm:</span>
+            <div id="commentFormStars" class="comment-rating-stars">
+              <span class="comment-star-btn active" data-score="1">★</span>
+              <span class="comment-star-btn active" data-score="2">★</span>
+              <span class="comment-star-btn active" data-score="3">★</span>
+              <span class="comment-star-btn active" data-score="4">★</span>
+              <span class="comment-star-btn active" data-score="5">★</span>
+              <span class="comment-star-btn active" data-score="6">★</span>
+              <span class="comment-star-btn active" data-score="7">★</span>
+              <span class="comment-star-btn active" data-score="8">★</span>
+              <span class="comment-star-btn active" data-score="9">★</span>
+              <span class="comment-star-btn active" data-score="10">★</span>
+            </div>
+            <span id="commentSelectedScore" style="color: #f59e0b; font-weight: 700; font-size: 12px;">10/10</span>
+          </div>
+
+          <textarea id="commentContentInput" class="comment-textarea" placeholder="Viết cảm nghĩ hoặc đánh giá của bạn về bộ phim này..."></textarea>
+          
+          <div class="comment-form-actions">
+            <span style="font-size: 11px; color: #6b7280;">Bình luận được lưu trực tiếp vào cơ sở dữ liệu SQLite</span>
+            <button type="button" id="btnSubmitComment" class="btn-submit-comment">
+              💬 Gửi Bình Luận
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Comments List -->
+      <div id="commentsListContainer" class="comments-list">
+        <!-- Rendered dynamically by detail.js -->
+      </div>
+    </section>
+
+    <!-- RELATED MOVIES SECTION -->
+    <section id="detailRelatedSection" class="movie-section"></section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text-dim);">
+        <span>© 2026 CineStream Inc. Nền tảng xem phim trực tuyến chuẩn điện ảnh.</span>
+        <span>Thiết kế thuần HTML5, CSS3, JavaScript & SQLite Database.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- DYNAMIC MOVIE DETAIL MODAL / TRAILER MODAL -->
+  <div class="modal-overlay" id="movieModalOverlay">
+    <div class="modal-content">
+      <button class="modal-close-btn" id="modalCloseBtn" aria-label="Đóng">✕</button>
+      <div id="modalDynamicContent"></div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- SCRIPTS -->
+  <script src="js/particles.js?v=2.2"></script>
+  <script src="js/api.js?v=2.2"></script>
+  <script src="js/auth.js?v=2.2"></script>
+  <script src="js/modal.js?v=2.2"></script>
+  <script src="js/detail.js?v=2.2"></script>
+</body>
+</html>
