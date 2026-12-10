@@ -5,6 +5,18 @@
 window.CineModal = {
   currentMovie: null,
   allMovies: [],
+  activeTrailerHls: null,
+
+  formatEpisodeLabel(ep) {
+    if (!ep) return '';
+    const num = ep.episodeNumber;
+    const rawTitle = (ep.title || '').trim();
+    const cleaned = rawTitle.replace(/^(?:tập\s*)+/i, '').trim();
+    if (!cleaned || cleaned === String(num) || cleaned === String(num).padStart(2, '0')) {
+      return `Tập ${num}`;
+    }
+    return `Tập ${num}: ${rawTitle.replace(/^(?:tập\s*)+/i, 'Tập ')}`;
+  },
 
   init(movies) {
     this.allMovies = movies;
@@ -12,6 +24,8 @@ window.CineModal = {
   },
 
   bindEvents() {
+    if (this._eventsBound) return;
+    this._eventsBound = true;
     const modalOverlay = document.getElementById('movieModalOverlay');
     const closeBtn = document.getElementById('modalCloseBtn');
 
@@ -28,6 +42,71 @@ window.CineModal = {
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') this.close();
     });
+  },
+
+  openTrailer(url, title = 'Trailer') {
+    const overlay = document.getElementById('movieModalOverlay');
+    const content = document.getElementById('modalDynamicContent');
+    if (!overlay || !content || !url) return;
+
+    this.bindEvents();
+
+    if (this.activeTrailerHls) {
+      this.activeTrailerHls.destroy();
+      this.activeTrailerHls = null;
+    }
+
+    let playerHtml = '';
+    let isHlsStream = false;
+    const cleanUrl = url.trim();
+
+    if (cleanUrl.includes('youtube.com/watch?v=')) {
+      const videoId = cleanUrl.split('v=')[1]?.split('&')[0];
+      const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+      playerHtml = `<iframe src="${embedUrl}" referrerpolicy="strict-origin-when-cross-origin" style="position: absolute; top:0; left: 0; width: 100%; height: 100%; border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    } else if (cleanUrl.includes('youtu.be/')) {
+      const videoId = cleanUrl.split('youtu.be/')[1]?.split('?')[0];
+      const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+      playerHtml = `<iframe src="${embedUrl}" referrerpolicy="strict-origin-when-cross-origin" style="position: absolute; top:0; left: 0; width: 100%; height: 100%; border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    } else if (cleanUrl.includes('.m3u8')) {
+      isHlsStream = true;
+      playerHtml = `<video id="trailerModalVideo" controls autoplay playsinline style="position: absolute; top:0; left: 0; width: 100%; height: 100%; background: #000;"></video>`;
+    } else if (cleanUrl.includes('.mp4')) {
+      playerHtml = `<video id="trailerModalVideo" src="${cleanUrl}" controls autoplay playsinline style="position: absolute; top:0; left: 0; width: 100%; height: 100%; background: #000;"></video>`;
+    } else {
+      playerHtml = `<iframe src="${cleanUrl}" style="position: absolute; top:0; left: 0; width: 100%; height: 100%; border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    }
+
+    content.innerHTML = `
+      <div style="padding: 22px;">
+        <h3 style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 14px; padding-right: 40px;">
+          🎬 Trailer: ${title}
+        </h3>
+        <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background: #000; box-shadow: 0 10px 30px rgba(0,0,0,0.8);">
+          ${playerHtml}
+        </div>
+      </div>
+    `;
+
+    overlay.classList.add('active');
+
+    if (isHlsStream) {
+      const videoEl = document.getElementById('trailerModalVideo');
+      if (videoEl) {
+        if (window.Hls && window.Hls.isSupported()) {
+          const hls = new window.Hls();
+          hls.loadSource(cleanUrl);
+          hls.attachMedia(videoEl);
+          hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+            videoEl.play().catch(() => {});
+          });
+          this.activeTrailerHls = hls;
+        } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+          videoEl.src = cleanUrl;
+          videoEl.play().catch(() => {});
+        }
+      }
+    }
   },
 
   async open(movieId) {
@@ -75,7 +154,7 @@ window.CineModal = {
                   <div style="display: flex; flex-direction: column; justify-content: center; min-width: 0;">
                     <div style="display: flex; align-items: center; gap: 6px;">
                       <div style="font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                        Tập ${ep.episodeNumber}: ${ep.title}
+                        ${this.formatEpisodeLabel(ep)}
                       </div>
                       ${isHls ? '<span style="font-size: 9px; font-weight: 800; background: rgba(16,185,129,0.2); color: #10b981; padding: 1px 4px; border-radius: 3px;">HLS</span>' : ''}
                     </div>
@@ -197,8 +276,14 @@ window.CineModal = {
   },
 
   close() {
+    if (this.activeTrailerHls) {
+      this.activeTrailerHls.destroy();
+      this.activeTrailerHls = null;
+    }
     const overlay = document.getElementById('movieModalOverlay');
+    const content = document.getElementById('modalDynamicContent');
     if (overlay) overlay.classList.remove('active');
+    if (content) content.innerHTML = '';
     this.currentMovie = null;
   },
 

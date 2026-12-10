@@ -91,9 +91,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     breadcrumbEp.textContent = `Tập ${currentEpisode.episodeNumber}`;
   }
 
+  function formatEpisodeHeading(ep) {
+    if (!ep) return '';
+    const num = ep.episodeNumber;
+    const rawTitle = (ep.title || '').trim();
+    const cleaned = rawTitle.replace(/^(?:tập\s*)+/i, '').trim();
+    if (!cleaned || cleaned === String(num) || cleaned === String(num).padStart(2, '0')) {
+      return `Tập ${num}`;
+    }
+    return `Tập ${num}: ${rawTitle.replace(/^(?:tập\s*)+/i, 'Tập ')}`;
+  }
+
   if (headingEl) {
     headingEl.textContent = currentEpisode
-      ? `${movie.title} • Tập ${currentEpisode.episodeNumber}: ${currentEpisode.title}`
+      ? `${movie.title} • ${formatEpisodeHeading(currentEpisode)}`
       : movie.title;
   }
   if (subEl) {
@@ -355,7 +366,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
           <div style="display: flex; flex-direction: column; justify-content: center; min-width: 0;">
             <div style="font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-              Tập ${ep.episodeNumber}: ${ep.title}
+              ${formatEpisodeHeading(ep)}
             </div>
             <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">${ep.duration || '45 phút'}</div>
           </div>
@@ -547,7 +558,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Auto-Next Prompt
   function showAutoNextPrompt(nextEp) {
     let remaining = 6;
-    autoNextTitle.textContent = `Tập ${nextEp.episodeNumber}: ${nextEp.title}`;
+    autoNextTitle.textContent = formatEpisodeHeading(nextEp);
     autoNextPrompt.classList.add('show');
 
     countdownTimer = setInterval(() => {
@@ -1010,6 +1021,15 @@ async function setupWatchComments(movie, episodeNum) {
   const starBtns = document.querySelectorAll('#watchCommentStars .comment-star-btn');
   const scoreDisplay = document.getElementById('watchCommentSelectedScore');
   if (!container) return;
+
+  const activeUser = window.CineAuth?.getUser?.();
+  if (authorInput) {
+    authorInput.value = activeUser?.name || '';
+  }
+  const watchAvatarEl = document.getElementById('watchCommentAvatar');
+  if (watchAvatarEl && activeUser?.avatar) {
+    watchAvatarEl.src = activeUser.avatar;
+  }
 
   let chosenRating = 10;
   starBtns.forEach(btn => {

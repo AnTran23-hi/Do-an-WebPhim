@@ -115,7 +115,7 @@ button, input, select, textarea {
   top: 0;
   left: 0;
   right: 0;
-  z-index: 100;
+  z-index: 200;
   padding: 18px 0;
   transition: var(--transition);
 }

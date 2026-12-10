@@ -66,31 +66,32 @@ function renderTable(filterType = 'all', searchKeyword = '') {
     const sourcesCount = (m.sources && m.sources.length) || (m.videoUrl ? 1 : 0);
     const isHls = (m.sources && m.sources.some(s => s.sourceType === 'hls')) || (m.videoUrl && m.videoUrl.includes('.m3u8'));
 
+    const safeTitleAttr = (m.title || '').replace(/"/g, '&quot;');
     return `
       <tr style="border-bottom: 1px solid var(--border-subtle); transition: background 0.2s;">
-        <td style="padding: 12px 16px;">
-          <div style="display: flex; align-items: center; gap: 12px;">
-            <img src="${m.poster}" alt="${m.title}" style="width: 42px; height: 58px; border-radius: 6px; object-fit: cover; background: #000; flex-shrink: 0;" loading="lazy">
-            <div>
-              <div style="font-weight: 700; color: #fff;">${m.title}</div>
-              <div style="font-size: 11px; color: var(--text-muted); font-style: italic;">${m.originalTitle || ''}</div>
+        <td style="padding: 10px 12px; max-width: 240px;">
+          <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+            <img src="${m.poster}" alt="${safeTitleAttr}" style="width: 38px; height: 52px; border-radius: 6px; object-fit: cover; background: #000; flex-shrink: 0;" loading="lazy">
+            <div style="min-width: 0;">
+              <div style="font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${safeTitleAttr}">${m.title}</div>
+              <div style="font-size: 11px; color: var(--text-muted); font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${m.originalTitle || ''}</div>
             </div>
           </div>
         </td>
-        <td style="padding: 12px 16px;">
+        <td style="padding: 10px 10px; white-space: nowrap;">
           <span style="font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; background: ${m.type === 'movie' ? 'rgba(59, 130, 246, 0.15)' : 'rgba(245, 158, 11, 0.15)'}; color: ${m.type === 'movie' ? '#60a5fa' : '#f59e0b'};">
             ${m.type === 'movie' ? 'Phim lẻ' : 'Phim bộ'}
           </span>
         </td>
-        <td style="padding: 12px 16px; color: #d1d5db;">${m.country}</td>
-        <td style="padding: 12px 16px; color: #d1d5db;">${m.releaseYear}</td>
-        <td style="padding: 12px 16px;">
+        <td style="padding: 10px 10px; color: #d1d5db; white-space: nowrap;">${m.country}</td>
+        <td style="padding: 10px 10px; color: #d1d5db; white-space: nowrap;">${m.releaseYear}</td>
+        <td style="padding: 10px 10px; white-space: nowrap;">
           <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 12px; background: ${hasSources ? (isHls ? 'rgba(16, 185, 129, 0.15)' : 'rgba(59, 130, 246, 0.15)') : 'rgba(239, 68, 68, 0.15)'}; color: ${hasSources ? (isHls ? '#10b981' : '#60a5fa') : '#ef4444'};">
-            ${hasSources ? (isHls ? `🟢 HLS Stream (${sourcesCount})` : `🔵 MP4 (${sourcesCount})`) : '⚪ Chưa có nguồn'}
+            ${hasSources ? (isHls ? `🟢 HLS (${sourcesCount})` : `🔵 MP4 (${sourcesCount})`) : '⚪ Chưa có'}
           </span>
         </td>
-        <td style="padding: 12px 16px;"><span style="color: var(--amber-gold); font-weight: 700;">★ ${(m.rating || 0).toFixed(1)}</span></td>
-        <td style="padding: 12px 16px; text-align: right; white-space: nowrap;">
+        <td style="padding: 10px 10px; white-space: nowrap;"><span style="color: var(--amber-gold); font-weight: 700;">★ ${(m.rating || 0).toFixed(1)}</span></td>
+        <td style="padding: 10px 12px; text-align: right; white-space: nowrap;">
           <button onclick="window.location.href='watch.html?id=${m.id}'" class="btn-action-sm" style="background: rgba(255, 23, 56, 0.15); color: #ff304f;" title="Phát phim">
             ▶ Xem
           </button>
@@ -100,7 +101,7 @@ function renderTable(filterType = 'all', searchKeyword = '') {
           <button onclick="openEditMovieModal('${m.id}')" class="btn-action-sm" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa;" title="Chỉnh sửa">
             ✎ Sửa
           </button>
-          <button onclick="confirmDeleteMovie('${m.id}', '${m.title}')" class="btn-action-sm" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;" title="Xóa">
+          <button data-delete-id="${m.id}" data-delete-title="${safeTitleAttr}" onclick="confirmDeleteMovie(this.dataset.deleteId, this.dataset.deleteTitle)" class="btn-action-sm" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;" title="Xóa">
             🗑
           </button>
         </td>

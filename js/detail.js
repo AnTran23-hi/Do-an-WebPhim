@@ -376,35 +376,7 @@ async function setupRelatedMovies(movie) {
  * Trailer Teaser Popup Modal
  */
 function openTrailerPopup(url, title) {
-  const overlay = document.getElementById('movieModalOverlay');
-  const content = document.getElementById('modalDynamicContent');
-  if (!overlay || !content) return;
-
-  let embedUrl = url;
-  if (url.includes('youtube.com/watch?v=')) {
-    const videoId = url.split('v=')[1]?.split('&')[0];
-    embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
-  } else if (url.includes('youtu.be/')) {
-    const videoId = url.split('youtu.be/')[1]?.split('?')[0];
-    embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
-  }
-
-  content.innerHTML = `
-    <div style="padding: 22px;">
-      <h3 style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 14px;">
-        🎬 Trailer: ${title}
-      </h3>
-      <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background: #000; box-shadow: 0 10px 30px rgba(0,0,0,0.8);">
-        <iframe src="${embedUrl}" style="position: absolute; top:0; left: 0; width: 100%; height: 100%; border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-      </div>
-    </div>
-  `;
-
-  overlay.classList.add('show');
-  document.getElementById('modalCloseBtn').onclick = () => {
-    overlay.classList.remove('show');
-    content.innerHTML = '';
-  };
+  window.CineModal?.openTrailer(url, title);
 }
 
 /**
@@ -507,6 +479,9 @@ function setupStarRating(movie) {
   }
 
   highlightStars(currentRating);
+  if (scoreDisplay) {
+    scoreDisplay.innerHTML = `★ ${(movie.rating || 9.0).toFixed(1)} <span style="font-size: 13px; color: #9ca3af; font-weight: 400;">/ 10</span>`;
+  }
   if (votesDisplay) {
     votesDisplay.textContent = `${(movie.views ? Math.round(movie.views / 28) : 520).toLocaleString()} lượt đánh giá`;
   }
@@ -557,6 +532,15 @@ async function setupCommentsSection(movie) {
   const starBtns = document.querySelectorAll('#commentFormStars .comment-star-btn');
   const selectedScoreDisplay = document.getElementById('commentSelectedScore');
   if (!container) return;
+
+  const activeUser = window.CineAuth?.getUser?.();
+  if (authorInput) {
+    authorInput.value = activeUser?.name || '';
+  }
+  const commentAvatarEl = document.getElementById('commentFormAvatar');
+  if (commentAvatarEl && activeUser?.avatar) {
+    commentAvatarEl.src = activeUser.avatar;
+  }
 
   let chosenRating = 10;
 

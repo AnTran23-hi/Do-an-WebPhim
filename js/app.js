@@ -132,7 +132,7 @@ function setupHeroBanner(featuredMovies, watchlist = []) {
               ▶ Xem ngay
             </button>
             ${m.trailerUrl ? `
-              <button onclick="openTrailerModal('${encodeURIComponent(m.trailerUrl)}', '${encodeURIComponent(m.title)}')" class="btn-secondary" style="border-color: rgba(245, 158, 11, 0.4); color: #f59e0b;">
+              <button onclick="openTrailerModal('${encodeURIComponent(m.trailerUrl).replace(/'/g, '%27')}', '${encodeURIComponent(m.title).replace(/'/g, '%27')}')" class="btn-secondary" style="border-color: rgba(245, 158, 11, 0.4); color: #f59e0b;">
                 🎬 Xem Trailer
               </button>
             ` : ''}
@@ -198,35 +198,7 @@ function setupHeroBanner(featuredMovies, watchlist = []) {
 window.openTrailerModal = function(encodedUrl, encodedTitle) {
   const url = decodeURIComponent(encodedUrl);
   const title = decodeURIComponent(encodedTitle);
-  const overlay = document.getElementById('movieModalOverlay');
-  const content = document.getElementById('modalDynamicContent');
-  if (!overlay || !content) return;
-
-  let embedUrl = url;
-  if (url.includes('youtube.com/watch?v=')) {
-    const videoId = url.split('v=')[1]?.split('&')[0];
-    embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
-  } else if (url.includes('youtu.be/')) {
-    const videoId = url.split('youtu.be/')[1]?.split('?')[0];
-    embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
-  }
-
-  content.innerHTML = `
-    <div style="padding: 20px;">
-      <h3 style="font-family: var(--font-heading); font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 14px;">
-        🎬 Trailer: ${title}
-      </h3>
-      <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background: #000; box-shadow: 0 10px 30px rgba(0,0,0,0.8);">
-        <iframe src="${embedUrl}" style="position: absolute; top:0; left: 0; width: 100%; height: 100%; border: 0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-      </div>
-    </div>
-  `;
-
-  overlay.classList.add('show');
-  document.getElementById('modalCloseBtn').onclick = () => {
-    overlay.classList.remove('show');
-    content.innerHTML = '';
-  };
+  window.CineModal?.openTrailer(url, title);
 };
 
 /**
@@ -613,37 +585,49 @@ async function setupMotChillSidebar(allMovies) {
 
     try {
       const res = await fetch(`/api/leaderboard?period=${period}`);
+      if (!res.ok) throw new Error('Leaderboard API offline');
       const list = await res.json();
       if (!list || list.length === 0) {
         bxhContainer.innerHTML = '<div style="padding: 16px; color: var(--text-muted); font-size: 12px;">Chưa có dữ liệu xếp hạng</div>';
         return;
       }
 
-      bxhContainer.innerHTML = list.map((m, idx) => {
-        let rankClass = 'bxh-rank-other';
-        if (idx === 0) rankClass = 'bxh-rank-1';
-        else if (idx === 1) rankClass = 'bxh-rank-2';
-        else if (idx === 2) rankClass = 'bxh-rank-3';
-
-        return `
-          <a href="movie.html?id=${m.id}" class="bxh-item">
-            <div class="bxh-rank-badge ${rankClass}">${idx + 1}</div>
-            <img src="${m.poster}" alt="${m.title}" class="bxh-thumb" loading="lazy">
-            <div class="bxh-info">
-              <div class="bxh-title-vi" title="${m.title}">${m.title}</div>
-              <div class="bxh-title-en" title="${m.originalTitle || ''}">${m.originalTitle || m.title}</div>
-              <div class="bxh-meta">
-                <span class="bxh-views">👁️ ${(m.views || 1000).toLocaleString('vi-VN')}</span>
-                <span class="bxh-rating">★ ${(m.rating || 9.0).toFixed(1)}</span>
-                <span>${m.releaseYear}</span>
-              </div>
-            </div>
-          </a>
-        `;
-      }).join('');
+      renderLeaderboardItems(list);
     } catch (err) {
-      console.error('Lỗi tải BXH:', err);
+      if (allMovies && allMovies.length > 0) {
+        const fallbackList = [...allMovies]
+          .sort((a, b) => (b.views || 0) - (a.views || 0))
+          .slice(0, 10);
+        renderLeaderboardItems(fallbackList);
+      } else {
+        bxhContainer.innerHTML = '<div style="padding: 16px; color: var(--text-muted); font-size: 12px;">Không thể tải bảng xếp hạng</div>';
+      }
     }
+  }
+
+  function renderLeaderboardItems(list) {
+    bxhContainer.innerHTML = list.map((m, idx) => {
+      let rankClass = 'bxh-rank-other';
+      if (idx === 0) rankClass = 'bxh-rank-1';
+      else if (idx === 1) rankClass = 'bxh-rank-2';
+      else if (idx === 2) rankClass = 'bxh-rank-3';
+
+      return `
+        <a href="movie.html?id=${m.id}" class="bxh-item">
+          <div class="bxh-rank-badge ${rankClass}">${idx + 1}</div>
+          <img src="${m.poster}" alt="${m.title}" class="bxh-thumb" loading="lazy">
+          <div class="bxh-info">
+            <div class="bxh-title-vi" title="${m.title}">${m.title}</div>
+            <div class="bxh-title-en" title="${m.originalTitle || ''}">${m.originalTitle || m.title}</div>
+            <div class="bxh-meta">
+              <span class="bxh-views">👁️ ${(m.views || 1000).toLocaleString('vi-VN')}</span>
+              <span class="bxh-rating">★ ${(m.rating || 9.0).toFixed(1)}</span>
+              <span>${m.releaseYear}</span>
+            </div>
+          </div>
+        </a>
+      `;
+    }).join('');
   }
 
   if (tabsBar) {
@@ -667,7 +651,7 @@ async function setupMotChillSidebar(allMovies) {
     const displayTrailers = trailerCandidates.slice(0, 5);
 
     trailersContainer.innerHTML = displayTrailers.map(m => `
-      <div class="teaser-item" onclick="window.openTrailerModal('${encodeURIComponent(m.trailerUrl)}', '${encodeURIComponent(m.title)}')">
+      <div class="teaser-item" onclick="window.openTrailerModal('${encodeURIComponent(m.trailerUrl).replace(/'/g, '%27')}', '${encodeURIComponent(m.title).replace(/'/g, '%27')}')">
         <div class="teaser-thumb-box">
           <img src="${m.backdrop || m.poster}" alt="${m.title}" loading="lazy">
           <div class="teaser-play-overlay">▶</div>

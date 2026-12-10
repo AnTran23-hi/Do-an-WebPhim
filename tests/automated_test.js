@@ -5,7 +5,7 @@
 
 import http from 'node:http';
 
-const BASE_URL = 'http://localhost:3000';
+const BASE_URL = process.env.CINESTREAM_TEST_URL || 'http://localhost:3000';
 let passedTests = 0;
 let failedTests = 0;
 

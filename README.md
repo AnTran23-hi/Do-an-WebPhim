@@ -8,7 +8,7 @@
 ## 🌟 ĐẶC ĐIỂM NỔI BẬT & CÁC CHỨC NĂNG THỰC TẾ
 
 ### 1. Luồng Trải Nghiệm Hoàn Chỉnh Chuẩn MotChill
-1. **Trang Chủ ([index.html](file:///c:/Users/Admin/Desktop/Webphim/index.html))**:
+1. **Trang Chủ ([index.html](index.html))**:
    - **Bố Cục 2 Cột Chuẩn MotChill**:
      - **Cột Chính (70%)**: Hero Billboard 3D Showcase với Mini-thumbnails, Thanh tab lọc thể loại, Phim nổi bật & xu hướng, Bảng xếp hạng Top 10 số 3D, Phim mới cập nhật, Phim bộ đang hot, Anime & Hoạt hình, Điện ảnh Việt Nam.
      - **Cột Phải (30% Sidebar)**:
@@ -22,7 +22,7 @@
    - **Live Search Autocomplete**: Gõ từ khóa hiển thị ngay dropdown với poster, tên tiếng Việt/Anh, năm, điểm đánh giá và nút phát nhanh.
    - **Thẻ Phim Chuẩn MotChill**: Huy hiệu tập (`Tập 163 VietSub`, `Full HD VietSub`), năm phát hành, tiêu đề kép (tiếng Việt đậm + tên gốc xám), đĩa Play đỏ phát sáng ở tâm khi hover.
 
-2. **Trang Chi Tiết Phim Độc Lập ([movie.html](file:///c:/Users/Admin/Desktop/Webphim/movie.html))**:
+2. **Trang Chi Tiết Phim Độc Lập ([movie.html](movie.html))**:
    - Ảnh nền Backdrop kích thước lớn với hiệu ứng làm mờ và phủ vignette điện ảnh.
    - Poster 3D nổi khối với hiệu ứng ánh sáng bóng loáng (specular glare).
    - Nút chính **▶ Xem Phim Ngay** (tự động phát hiện tiến trình xem để hiển thị *Tiếp Tục Xem Tập X*).
@@ -36,7 +36,7 @@
    - Danh sách máy chủ khả dụng (`Server VIP #1 HLS`, `Server Dự Phòng #2 Embed`).
    - Hàng phim đề cử cùng thể loại.
 
-3. **Trang Xem Phim Điện Ảnh ([watch.html](file:///c:/Users/Admin/Desktop/Webphim/watch.html))**:
+3. **Trang Xem Phim Điện Ảnh ([watch.html](watch.html))**:
    - **Sân Khấu Rạp Chiếu (Cinema Theater Stage)** 16:9 với hiệu ứng quầng sáng **Ambilight** phát quang đồng bộ khung cảnh phía sau.
    - **💡 Chế Độ Tắt Đèn Rạp (Theater Dimmer Mode)**: Đưa toàn bộ trang web vào màn đêm 95%, chỉ để màn hình chiếu phim phát sáng trung tâm.
    - **Bộ Chuyển Đổi Máy Chủ Phát (Server Switcher)**: Dễ dàng chuyển giữa `Server VIP #1 (HLS 1080p)` và `Server Dự Phòng #2 (Embed Trực Tiếp)`.
@@ -47,14 +47,14 @@
    - **Hộp Thoại Phím Tắt (?)**: Hướng dẫn phím nóng (`Space/K`: Play, `F`: Fullscreen, `M`: Mute, `←/→`: Tua 10s, `C`: Tắt đèn rạp).
    - **Xử Lý Lỗi Trung Thực (Honest Error Dialog)**: Khi nguồn video bị lỗi hoặc mất kết nối, hiển thị hộp thoại 3D thông báo rõ ràng và đề xuất đổi máy chủ khác, tuyệt đối không giả vờ đang phát video.
 
-4. **Trang Tìm Kiếm & Khám Phá ([search.html](file:///c:/Users/Admin/Desktop/Webphim/search.html))**:
+4. **Trang Tìm Kiếm & Khám Phá ([search.html](search.html))**:
    - Bộ lọc đa chiều: Thể loại, Quốc gia, Năm phát hành, Định dạng (Phim lẻ / Phim bộ), Điểm đánh giá và Sắp xếp.
    - Tìm kiếm thời gian thực với độ trễ (debounce) tối ưu.
 
-5. **Trang Danh Sách Của Tôi ([my-list.html](file:///c:/Users/Admin/Desktop/Webphim/my-list.html))**:
+5. **Trang Danh Sách Của Tôi ([my-list.html](my-list.html))**:
    - Đồng bộ danh sách yêu thích và lịch sử xem theo từng tài khoản từ SQLite.
 
-6. **Bảng Quản Trị Hệ Thống ([admin.html](file:///c:/Users/Admin/Desktop/Webphim/admin.html))**:
+6. **Bảng Quản Trị Hệ Thống ([admin.html](admin.html))**:
    - Quản trị viên có thể thêm, sửa, xóa phim.
    - Trình nhập phim tự động từ API với tính năng xem trước (preview) và kiểm tra nguồn stream (`🩺 Test Connection`).
 
@@ -85,14 +85,14 @@ Cơ sở dữ liệu SQLite (`database/cinestream.sqlite`) hiện chứa **28 b�
 
 ---
 
-## 🧪 BỘ KIỂM THỬ TỰ ĐỘNG (100% PASS)
+## 🧪 BỘ KIỂM THỬ TỰ ĐỘNG
 
 Chạy bài kiểm thử tự động toàn diện qua lệnh:
 ```bash
 node tests/automated_test.js
 ```
 
-Kết quả: **74/74 bài kiểm thử thành công (0 Fail)**, bao gồm:
+Bộ kiểm thử có ghi dữ liệu và dùng nguồn phim trực tuyến. Hãy chạy trên bản sao cơ sở dữ liệu. Các nhóm kiểm thử bao gồm:
 - ✅ Kiểm tra API Danh sách phim `/api/movies` (HTTP 200).
 - ✅ Kiểm tra API Chi tiết phim `/api/movies/:id`.
 - ✅ Kiểm tra API Nguồn phát đa server `/api/movies/:id/sources?ep=1`.
@@ -113,7 +113,9 @@ Kết quả: **74/74 bài kiểm thử thành công (0 Fail)**, bao gồm:
 
 ## 🚀 HƯỚNG DẪN KHỞI CHẠY
 
-Khởi động máy chủ:
+Trong VS Code, chọn **File → Open Folder** và mở thư mục chứa server.js. Dùng Node.js 22.13 trở lên. Nếu thiếu thư viện, chạy `npm.cmd ci` trong Terminal trên Windows (macOS/Linux dùng `npm ci`). Nhấn **F5** và chọn **Chạy CineStream (Server + Mở Trình Duyệt)**. Dùng **Shift+F5** để dừng.
+
+Bạn cũng có thể chạy từ Terminal:
 ```bash
 node server.js
 ```

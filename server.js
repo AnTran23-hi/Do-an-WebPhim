@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import compression from 'compression';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   getAllMovies,
@@ -635,8 +636,49 @@ app.get('/api/auth/me', (req, res) => {
   }
 });
 
+function openBrowserUrl(url) {
+  try {
+    if (process.platform === 'win32') {
+      spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore' }).unref();
+    } else if (process.platform === 'darwin') {
+      spawn('open', [url], { detached: true, stdio: 'ignore' }).unref();
+    } else {
+      spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
+    }
+  } catch (err) {
+    console.warn('Không thể tự động mở trình duyệt:', err.message);
+  }
+}
+
+const shouldOpenBrowser = process.argv.includes('--open') || process.env.OPEN_BROWSER === '1';
+const serverUrl = `http://localhost:${PORT}`;
+
 // Start server
-app.listen(PORT, () => {
-  console.log(`🎬 CineStream Server đang chạy tại: http://localhost:${PORT}`);
+const server = app.listen(PORT, () => {
+  console.log(`🎬 CineStream Server đang chạy tại: ${serverUrl}`);
   console.log(`💾 Cơ sở dữ liệu: SQLite (database/cinestream.sqlite)`);
+  if (shouldOpenBrowser) {
+    openBrowserUrl(serverUrl);
+  }
+});
+
+server.on('error', async (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.warn(`⚠️ Cổng ${PORT} đã có tiến trình sử dụng.`);
+    if (shouldOpenBrowser) {
+      try {
+        const probe = await fetch(`${serverUrl}/api/movies`, { signal: AbortSignal.timeout(1500) });
+        if (probe.ok) {
+          console.log(`✅ CineStream đã đang chạy sẵn tại ${serverUrl}. Đang mở trình duyệt...`);
+          openBrowserUrl(serverUrl);
+          process.exit(0);
+          return;
+        }
+      } catch {}
+    }
+    console.error(`❌ Cổng ${PORT} đang bị ứng dụng khác chiếm dụng. Vui lòng tắt ứng dụng đó hoặc chạy với PORT khác (ví dụ PORT=3001 node server.js).`);
+    process.exit(1);
+  }
+  console.error('❌ Lỗi khởi động server:', err);
+  process.exit(1);
 });

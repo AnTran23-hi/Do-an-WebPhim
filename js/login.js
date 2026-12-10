@@ -3,16 +3,26 @@
  * Chuẩn Netflix Style • Xác thực Realtime Backend API
  */
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   // File URLs have isolated storage and cannot call the relative auth API.
-  // Always use the same HTTP origin as the backend so the session survives
-  // the redirect back to the homepage.
+  // Redirect automatically when the local server is running, or guide the user otherwise.
   if (window.location.protocol === 'file:') {
     const loginUrl = new URL('http://localhost:3000/login.html');
     loginUrl.search = window.location.search;
     loginUrl.hash = window.location.hash;
-    window.location.replace(loginUrl.href);
-    return;
+    try {
+      const probe = await fetch('http://localhost:3000/api/movies', { signal: AbortSignal.timeout(1200) });
+      if (probe.ok) {
+        window.location.replace(loginUrl.href);
+        return;
+      }
+    } catch {}
+    const loginAlert = document.getElementById('loginAlert');
+    const loginAlertText = document.getElementById('loginAlertText');
+    if (loginAlert && loginAlertText) {
+      loginAlertText.textContent = 'Máy chủ CineStream chưa bật. Vui lòng chạy file Chay-WebPhim.bat rồi tải lại trang.';
+      loginAlert.className = 'auth-alert show auth-alert-error';
+    }
   }
 
   const urlParams = new URLSearchParams(window.location.search);

@@ -355,6 +355,38 @@
   background: rgba(20, 21, 27, 0.95);
 }
 
+.ep-tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.ep-range-tab {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #a5a7b0;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+.ep-range-tab:hover, .ep-range-tab.active {
+  background: rgba(255, 23, 56, 0.2);
+  border-color: #ff1738;
+  color: #fff;
+}
+.ep-range-tab.active {
+  background: var(--red-primary);
+  box-shadow: 0 2px 10px rgba(255, 23, 56, 0.4);
+}
+
 .detail-ep-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));

@@ -449,6 +449,39 @@ const FALLBACK_MOVIES = [
   }
 ];
 
+// Seamless redirect to http://localhost:3000 when opened directly via file:// while server is running,
+// or friendly offline notice when server is not yet started.
+if (window.location.protocol === 'file:') {
+  (async () => {
+    try {
+      const probe = await fetch('http://localhost:3000/api/movies', { signal: AbortSignal.timeout(1200) });
+      if (probe.ok) {
+        const page = window.location.pathname.split(/[/\\]/).pop() || 'index.html';
+        const target = new URL(`http://localhost:3000/${page}`);
+        target.search = window.location.search;
+        target.hash = window.location.hash;
+        window.location.replace(target.href);
+        return;
+      }
+    } catch {}
+
+    const showOfflineBanner = () => {
+      if (document.getElementById('cinestreamOfflineNotice')) return;
+      const banner = document.createElement('div');
+      banner.id = 'cinestreamOfflineNotice';
+      banner.style.cssText = 'position:fixed;bottom:16px;left:16px;z-index:9999;max-width:420px;background:rgba(20,21,27,0.96);border:1px solid rgba(255,23,56,0.5);color:#f5f5f7;padding:12px 16px;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,0.8);font-size:13px;line-height:1.5;backdrop-filter:blur(12px);';
+      banner.innerHTML = '<div style="display:flex;align-items:flex-start;gap:10px;"><span style="font-size:18px;">⚠️</span><div style="flex:1;"><strong style="color:#ff304f;">Đang mở file trực tiếp (Chế độ Offline)</strong><br>Để xem đầy đủ 211 phim SQLite, đăng nhập và bình luận, hãy chạy file <b>Chay-WebPhim.bat</b> trong thư mục dự án.</div><button type="button" onclick="this.closest(\'#cinestreamOfflineNotice\').remove()" style="background:transparent;color:#a5a7b0;cursor:pointer;font-size:16px;padding:0 4px;">✕</button></div>';
+      document.body.appendChild(banner);
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', showOfflineBanner);
+    } else {
+      showOfflineBanner();
+    }
+  })();
+}
+
 window.CineAPI = {
   // Fetch all movies from SQL API or fallback
   async getMovies() {
